@@ -1,1 +1,9 @@
+# generated training sets — tracked via DVC instead
+/lintless_train.jsonl
+/lintless_train.txt
 /lintless_train_v2.jsonl
+/lintless_train_v3.jsonl
+/lintless_train_v4.jsonl
+/lintless_train_v4.txt
+/lintless_train_v5.jsonl
+/lintless_train_v5.txt
