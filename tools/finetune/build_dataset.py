@@ -155,9 +155,11 @@ def main() -> int:
             for line in extras_path.read_text().strip().splitlines():
                 e = json.loads(line)
                 if e.get("id") not in seen_ids:
-                    records.append({"id": e["id"], "code": e.get("code",""),
+                    code = e.get("code", "")
+                    records.append({"id": e["id"], "code": code,
                                     "prompt": e["prompt"], "completion": e["completion"]})
                     seen_ids.add(e["id"])
+                    code_counts[code] += 1
                     extra_added += 1
             print(f"Extras:  {extra_added} examples added from {extras_path}")
 
@@ -178,6 +180,7 @@ def main() -> int:
                 records.append({"id": e["id"], "code": code,
                                  "prompt": e["prompt"], "completion": e["completion"]})
                 seen_ids.add(e["id"])
+                code_counts[code] += 1
                 rustc_per[code] += 1
                 rustc_added += 1
             print(f"Rustc:   {rustc_added} examples added from {rustc_path} "
