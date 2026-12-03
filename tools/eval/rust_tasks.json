@@ -61,6 +61,31 @@
      "accept": ["&mut Vec"]},
     {"id": "str_to_int", "kind": "fix", "code": "E0308",
      "source": "fn main() {\n    let x: i32 = \"5\";\n    println!(\"{}\", x);\n}\n",
-     "accept": ["= 5;", ".parse", "x: &str"]}
+     "accept": ["= 5;", ".parse", "x: &str"]},
+
+    {"id": "use_after_move_fn", "kind": "fix", "code": "E0382",
+     "source": "fn take(_s: String) {}\nfn main() {\n    let name = String::from(\"Alice\");\n    take(name);\n    println!(\"{}\", name);\n}\n",
+     "accept": [".clone()", "= &name"]},
+    {"id": "assign_immutable_str", "kind": "fix", "code": "E0384",
+     "source": "fn main() {\n    let msg = String::from(\"hello\");\n    msg = String::from(\"world\");\n    println!(\"{}\", msg);\n}\n",
+     "accept": ["let mut msg"]},
+    {"id": "typo_variable_result", "kind": "fix", "code": "E0425",
+     "source": "fn main() {\n    let result = 42;\n    println!(\"{}\", rsult);\n}\n",
+     "accept": ["result"]},
+    {"id": "push_immutable_vec_items", "kind": "fix", "code": "E0596",
+     "source": "fn main() {\n    let items: Vec<String> = Vec::new();\n    items.push(String::from(\"hello\"));\n    println!(\"{:?}\", items);\n}\n",
+     "accept": ["let mut items"]},
+    {"id": "missing_import_hashset", "kind": "fix", "code": "E0433",
+     "source": "fn main() {\n    let mut s = HashSet::new();\n    s.insert(1);\n}\n",
+     "accept": ["use std::collections::HashSet"]},
+    {"id": "trailing_semicolon_bool", "kind": "fix", "code": "E0308",
+     "source": "fn is_ok() -> bool {\n    true;\n}\nfn main() {\n    println!(\"{}\", is_ok());\n}\n",
+     "accept": ["remove this semicolon", "remove the semicolon"]},
+    {"id": "mutable_reference_strings", "kind": "fix", "code": "E0596",
+     "source": "fn add_name(names: &Vec<String>) {\n    names.push(String::from(\"Alice\"));\n}\nfn main() {\n    let mut names = vec![];\n    add_name(&mut names);\n}\n",
+     "accept": ["&mut Vec"]},
+    {"id": "wrong_int_type", "kind": "fix", "code": "E0308",
+     "source": "fn main() {\n    let n: i32 = 5i64;\n    println!(\"{}\", n);\n}\n",
+     "accept": ["5i32", "as i32", "i32"]}
   ]
 }
