@@ -1,0 +1,399 @@
+{
+  "run": "runs/rust-30m-dgx-20261102-stage2",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "max_tokens": 120,
+  "temperature": 0.5,
+  "summary": {
+    "fix": {
+      "tasks": 8,
+      "samples": 40,
+      "passed": 0,
+      "rate": 0.0,
+      "any@5": 0.0
+    }
+  },
+  "tasks": [
+    {
+      "id": "use_after_move",
+      "kind": "fix",
+      "prompt": "error[E0382]: borrow of moved value: `s`\n --> src/main.rs:4:20\n  |\n2 |     let s = String::from(\"hello\");\n  |         - move occurs because `s` has type `String`, which does not implement the `Copy` trait\n3 |     let t = s;\n  |             - value moved here\n4 |     println!(\"{}\", s);\n  |                    ^ value borrowed here after move\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " try `let s = \"hello\";`\n  |\n  - let s = String::from(\"hello\");\n  + let t = s;\n  |\n```\n\n### `Copy`\n\n`Copy` is a type which can be used to copy the value into a struct.  The `Copy` trait is\nincluded in the `Copy` trait.\n\n```rust\n# use core::marker::Copy;\nstruct Foo { x: u32 }\n\nimpl Copy for Foo { x: 0 }\nimpl Copy for Foo { x: 0 }\n# let _: Foo",
+          "judged": " try `let s = \"hello\";`\n  |\n  - let s = String::from(\"hello\");\n  + let t = s;",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 1
+        },
+        {
+          "output": " consider using `ref` instead\n```\n\n## Reference-level explanation\n[reference-level-explanation]: #reference-level-explanation\n\n### Parentheses\n\n```rust\nfn main() {\n    let a = &String::from(\"hello\");\n    let b = &String::from(\"world\");\n    let c = &String::from(\"hello\");\n    let d = &String::from(\"hello\");\n    let d = &String::from(\"world\");\n}\n```\n\n### Matching\n\n```rust\nfn main() {\n    let a",
+          "judged": " consider using `ref` instead\n```\n\n## Reference-level explanation",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 2
+        },
+        {
+          "output": " consider using `ref` instead\n  |\n1 |     let s = String::from(\"hello\");\n  |         - move occurs because `s` has type `String`, which does not implement the `Copy` trait\n2 |     let t = s;\n  |         - value moved here while borrowed\n3 |     let _ = (s.clone().clone().clone().clone().clone().clone());\n  |                                  + value moved here\n4 |     let _ = (s.clone().clone().clone().clone().clone().clone());\n  |                                 ",
+          "judged": " consider using `ref` instead\n  |\n1 |     let s = String::from(\"hello\");\n  |         - move occurs because `s` has type `String`, which does not implement the `Copy` trait",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 3
+        },
+        {
+          "output": " consider moving `s` or `s` to the value of `s`\n  |\n3 |     let s = String::from(\"hello\");\n  |         - move occurs because `s` has type `String`\n4 |     println!(\"{}\", s);\n  |                   ^ value borrowed here after move\n5 | }\n  |\nnote: the lint is no longer emitted by the compiler, not the compiler\n```\n\n## Drawbacks\n[drawbacks]: #drawbacks\n\nThe main drawback is that moving `s` into a struct is not",
+          "judged": " consider moving `s` or `s` to the value of `s`\n  |\n3 |     let s = String::from(\"hello\");\n  |         - move occurs because `s` has type `String`",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 4
+        },
+        {
+          "output": " consider using `move` instead\n  |\n4 |     let s = String::from(\"hello\");\n  |         - move occurs because `s` has type `String`, which does not implement the `Copy` trait\n5 |     let t = s;\n  |             - moved here\n6 |     let t = s;\n  |             - moved here\n7 |     let t = s;\n  |             - moved here\n8 |     let t = s;\n  |             - moved here\n9 |     let t = s;\n  |             - moved here",
+          "judged": " consider using `move` instead\n  |\n4 |     let s = String::from(\"hello\");\n  |         - move occurs because `s` has type `String`, which does not implement the `Copy` trait",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "assign_immutable",
+      "kind": "fix",
+      "prompt": "error[E0384]: cannot assign twice to immutable variable `x`\n --> src/main.rs:3:5\n  |\n2 |     let x = 5;\n  |         - first assignment to `x`\n3 |     x = 6;\n  |     ^^^^^ cannot assign twice to immutable variable\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " Use `x` instead\n```\n\n## `invalid-argument-type`\n\n<small>\nDefault level: <a href=\"../../rules#rule-levels\" title=\"This lint has a default level of 'error'.\"><code>error</code></a> \u00b7\nAdded in <a href=\"https://github.com/astral-sh/ty/releases/tag/0.0.1-alpha.1\">0.0.1-alpha.1</a> \u00b7\n<a href=\"https://github.",
+          "judged": " Use `x` instead\n```\n\n## `invalid-argument-type`",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 1
+        },
+        {
+          "output": " consider using `Mutable` like this: `Mutable` is immutable, so this is an unsafe function\n3 |\n  |\n4 | fn assign<T: MutableDynamic>(x: T) -> T {\n  |\nnote: `Mutable` is an unsafe function, its return type is not a `const` function\n```\n\nA mutable reference to a mutable variable is a mutable borrow of its own. This is\nenough to be the case with the `Mutable` type:\n\n```compile_fail\nfn assign<T>(x: T",
+          "judged": " consider using `Mutable` like this: `Mutable` is immutable, so this is an unsafe function\n3 |\n  |\n4 | fn assign<T: MutableDynamic>(x: T) -> T {",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 2
+        },
+        {
+          "output": " consider using `MutableMut` instead\n  |\n2 |     let x = 5;\n  -     let x = &mut x;\n  -     let x = &mut x;\n  -     let x = &mut x;\n  -     let x = &mut x;\n  -     let x = &mut x;\n  -     let x = &mut x;\n  -     let x = &mut x;\n  -     let x = &mut x;\n  -     let x = &mut x;\n  -     let x = &mut x;\n  ",
+          "judged": " consider using `MutableMut` instead\n  |\n2 |     let x = 5;\n  -     let x = &mut x;",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 3
+        },
+        {
+          "output": " consider assigning to a variable `x`\n  |\n  -     ^^^^^ assigning to mutable variable `x`\n  -     let x = 6;\n  -     x = 7;\n  -     x = 8;\n  -     x = 8;\nhelp: consider assigning to a variable `x`\n  |\n1 | fn f(x: i32) -> i32 {\n  |    ----\n2 |     let x = 5;\n  |       ----\n3 |     let y = 5;\n  |    ----\n4 |     let z",
+          "judged": " consider assigning to a variable `x`\n  |\n  -     ^^^^^ assigning to mutable variable `x`\n  -     let x = 6;",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 4
+        },
+        {
+          "output": " consider using `x` to assign twice to immutable variable `y`\n  |\n3 |     let x = 5;\n  |     - `x` is immutable, but not immutable\n4 +     let x = 6;\n  |\nnote: This suggestion may be incorrect or produce invalid syntax. You can fix the//~| NOTE error\n```\n\nThe error may be fixed by:\n --> src/main.rs:3:5\n  |\n3 |     let x = 5;\n  |         ------^\n  |\nhelp: consider using `x",
+          "judged": " consider using `x` to assign twice to immutable variable `y`\n  |\n3 |     let x = 5;\n  |     - `x` is immutable, but not immutable",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "typo_variable",
+      "kind": "fix",
+      "prompt": "error[E0425]: cannot find value `cont` in this scope\n --> src/main.rs:3:20\n  |\n3 |     println!(\"{}\", cont);\n  |                    ^^^^\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " try using `cont` in the scope\n```\n\n### Variable-level arguments\n\nA variable-length tuple is a variable-length tuple. The type variable is the variable\nlength, and the variable-length tuple is the variable-length tuple.\n\n```py\n# fmt: off\ndef f(x: int, y: int, z: int) -> int:\n    return x + y\n\ndef g(x: int, y: int, z: int | None):\n    if x is None:\n        return x + z\n    except ValueError:",
+          "judged": " try using `cont` in the scope\n```\n\n### Variable-level arguments",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 1
+        },
+        {
+          "output": " consider using `cont` to construct this type\n  |\n3 |     let _: type = &cont.0;\n  |                    ^^^^^^^\nhelp: consider using `cont` to construct this type\n  |\n  -     ^^^^^^^\n```\n\nThe same applies to type contexts in functions and functions:\n\n```\nerror[E0425]: cannot find value `cont` in this scope\n  --> src/main.rs:10:30\n   |\n10 |     println!(\"{}\", cont);\n   |                  ^^^^^^^\nhelp:",
+          "judged": " consider using `cont` to construct this type\n  |\n3 |     let _: type = &cont.0;\n  |                    ^^^^^^^",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 2
+        },
+        {
+          "output": " consider using `cont` to specify the type and the type of the value\nhelp: to use `cont` to specify the type of the value\n  |\n2 |     println!(\"{}\", cont);\n  -     println!(\"{}\", cont);\n3 +     println!(\"{}\", cont);\n  |                            ^^^^^^^ `Cont` is not expected to be a type, found `()`\n\nFor more information about this error, try `rustc --explain E0425`.\nerror: could not compile `cont` (bin \"cont\") due to 1 previous error\n```\n\n",
+          "judged": " consider using `cont` to specify the type and the type of the value\nhelp: to use `cont` to specify the type of the value\n  |\n2 |     println!(\"{}\", cont);",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 3
+        },
+        {
+          "output": " consider using `cont`\n  |\n2 |     let _ = x;\n  -     println!(\"{}\", x);\n  |                    ^^^^^\nhelp: consider using `cont`\n  |\n2 |     # let _ = x;\n  -     // ^^^^^^^\nhelp: consider using `cont`\n  |\n3 +     let _ = x;\n  |\nnote: This is an unsafe fix and may change runtime behavior\n```\n\n### Basic usage in nested functions\n\nA function definition can contain multiple nested functions. The following example\nis illustr",
+          "judged": " consider using `cont`\n  |\n2 |     let _ = x;\n  -     println!(\"{}\", x);",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 4
+        },
+        {
+          "output": " consider using `cont` to resolve the error\n  |\n3 | fn main() {\n  -     println!(\"{}\", cont);\n5 +     println!(\"{}\", cont);\n6 +     println!(\"{}\", cont);\n7 | }\n  |\nnote: the following code is not permitted in this scope\n```\n\n#### Namespaces\n\nNamespaces are used as namespaces in the type system. Namespaces are\nused to name the namespace, but the namespace is not used for namespaces.\nThe namespaces are used by",
+          "judged": " consider using `cont` to resolve the error\n  |\n3 | fn main() {\n  -     println!(\"{}\", cont);",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "push_immutable_vec",
+      "kind": "fix",
+      "prompt": "error[E0596]: cannot borrow `v` as mutable, as it is not declared as mutable\n --> src/main.rs:3:5\n  |\n3 |     v.push(1);\n  |     ^ cannot borrow as mutable\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " consider using `mut` or `mut` to mutate the reference\n  |\n  - from here: use `mut` as mutable, as it is not declared as mutable\n```\n\n### Unsafe functions\n\n```rust\n# use core::ptr::NonNull;\n# fn main() {\nlet x = NonNull::new(0);\nlet y = x.as_mut_ptr();\nlet z = x.as_ptr();\nlet z = x.as_mut_ptr();\n# assert_eq!(*y, 1);\n```\n\nr[expr.pointer]\n## Pointer",
+          "judged": " consider using `mut` or `mut` to mutate the reference\n  |\n  - from here: use `mut` as mutable, as it is not declared as mutable\n```",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 1
+        },
+        {
+          "output": " consider using `mut` instead of `mut`\n  |\n1 | #[allow(unused_mut)] use _binop_mutex as _;\n2 + #[allow(unused_mut)] use _cmp;\n  |\n  = help: use `__supermits_{lock}` instead of `__supermits_{lock}`\n3 |     v.push(2);\n  |     ^ cannot borrow as mutable\n4 | }\n  |\n```\n\n### Casting from a `const` item\n\nWhen implementing a `",
+          "judged": " consider using `mut` instead of `mut`\n  |\n1 | #[allow(unused_mut)] use _binop_mutex as _;\n2 + #[allow(unused_mut)] use _cmp;",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 2
+        },
+        {
+          "output": " consider using `mut` instead\n  |\n3 |     for v in &mut [1, 2, 3] {\n  |                 ^^^^^ mutable borrow occurs in a `Mutex<T>`\n  |\n  = help: consider using `mut` instead\n```\n\nThe `MutexGuard` type has been moved out of the [`MutexGuard`] type. It\nis not required to implement `MutexGuard` to be a reference to a `MutexGuard`.\n\n```rust\nuse std::sync::Mutex;\n\nfn main()",
+          "judged": " consider using `mut` instead\n  |\n3 |     for v in &mut [1, 2, 3] {\n  |                 ^^^^^ mutable borrow occurs in a `Mutex<T>`",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 3
+        },
+        {
+          "output": " consider using `mut` like this:\nhelp: consider using `mut` instead\n  |\n3 |     v.push(1);\n  -     // error: cannot borrow `v` as mutable, as it is not declared as mutable\n4 |     mut v.push(2);\n  |         ^ cannot borrow as mutable, as it is not declared as mutable\n```\n\n## `invalid-explicit-explicit-non-explicit-non-type-name` {#error-invalid-explicit-non-type-name}\n\nThe same applies to",
+          "judged": " consider using `mut` like this:\nhelp: consider using `mut` instead\n  |\n3 |     v.push(1);",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 4
+        },
+        {
+          "output": " consider using `ref` instead\n  |\n3 |     let x = &mut v;\n  |         ^ cannot borrow as mutable;\n  |\n  = help: try using `ref` instead\n  = help: try using `ref mut` instead\n  = help: try using `ref mut` instead\n  = help: try using `ref mut` instead\n  = help: try using `ref mut` instead\n  = help: try using `ref mut` instead\n  = help: try using `ref mut` instead\n  = help: try using `ref mut` instead\n  = note",
+          "judged": " consider using `ref` instead\n  |\n3 |     let x = &mut v;\n  |         ^ cannot borrow as mutable;",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "missing_import",
+      "kind": "fix",
+      "prompt": "error[E0433]: cannot find type `HashMap` in this scope\n --> src/main.rs:2:17\n  |\n2 |     let mut m = HashMap::new();\n  |                 ^^^^^^^ use of undeclared type `HashMap`\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " consider using `map`\n  |\n2 |     let mut m = HashMap::new();\n  |                    ^^^^^^ use of undeclared type `HashMap`\nhelp: consider using `map`\n  |\n2 |     let mut m = HashMap::new();\n  |                    ^^^^^^ use of undeclared type `HashMap`\nhelp: consider using `map`\n  |\n2 |     let mut m = HashMap::new();\n  |                 ^^^^^^ use of undeclared type `HashMap`\nhelp: consider using `map",
+          "judged": " consider using `map`\n  |\n2 |     let mut m = HashMap::new();\n  |                    ^^^^^^ use of undeclared type `HashMap`",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 1
+        },
+        {
+          "output": " consider using `map` instead\n  |\n2 |     let mut m = HashMap::new();\n  |         ^--- type `HashMap` is not allowed here\n  |\nhelp: consider using `map` instead\n  |\n2 |     let mut m = HashMap::new();\n  |         ^- this is an error\nhelp: consider using `map` instead\n  |\n2 |     let mut m = HashMap::new();\n  |         ^- this is an error\nhelp: consider using `map` instead\n  |\n2 |     let mut m = HashMap::",
+          "judged": " consider using `map` instead\n  |\n2 |     let mut m = HashMap::new();\n  |         ^--- type `HashMap` is not allowed here",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 2
+        },
+        {
+          "output": " consider using `map` instead\n  |\n2 |     let mut m = HashMap::new();\n  -     let mut m2 = HashMap::new();\n  -     let mut m22 = HashMap::new();\n  -     let mut m22 = HashMap::new();\n  -     let mut m22 = HashMap::new();\n  -     let mut m22 = HashMap::new();\n  -     let mut m22 = HashMap::new();\n  -     let mut m22 = HashMap::new();\n  -     let mut m22 = HashMap",
+          "judged": " consider using `map` instead\n  |\n2 |     let mut m = HashMap::new();\n  -     let mut m2 = HashMap::new();",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 3
+        },
+        {
+          "output": " consider using `map` or `map`\n  |\n2 |     let mut m = HashMap::new();\n  |             ^ use of undeclared type `HashMap`\nhelp: consider using `map` and `map`\n  |\n2 | fn m(m: HashMap<String, HashMap<String, String>>) -> HashMap<String, HashMap<String, String>> {\n  |                 ^^^^^^ use of undeclared type `HashMap`\nhelp: consider using `map` or `map`\n  |\n2 |     let mut m =",
+          "judged": " consider using `map` or `map`\n  |\n2 |     let mut m = HashMap::new();\n  |             ^ use of undeclared type `HashMap`",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 4
+        },
+        {
+          "output": " consider using `map` instead\n  |\n2 | fn m(mut map: HashMap<String, String>) -> HashMap<String, String> {\n  |                 ^^^^^^ use of undeclared type `HashMap`\nhelp: consider using `map` instead\n  |\n2 | fn m(mut map: HashMap<String, String>) -> HashMap<String, String> {\n  |                 ^^^^^^ use of undeclared type `HashMap`\nhelp: consider using `map` instead\n  |\n2 | fn m(mut map: HashMap<String",
+          "judged": " consider using `map` instead\n  |\n2 | fn m(mut map: HashMap<String, String>) -> HashMap<String, String> {\n  |                 ^^^^^^ use of undeclared type `HashMap`",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "trailing_semicolon",
+      "kind": "fix",
+      "prompt": "error[E0308]: mismatched types\n --> src/main.rs:1:14\n  |\n1 | fn five() -> i32 {\n  |    ----      ^^^ expected `i32`, found `()`\n  |    |\n  |    implicitly returns `()` as its body has no tail or `return` expression\n2 |     5;\n  |      - help:",
+      "samples": [
+        {
+          "output": " check `yield` with `return`\n  |\n  = help: the following implementations of `Iterator` are not allowed: `Iterator::next`\nhelp: consider using `yield` instead: `yield`\n  |\n2 | fn five() -> i32 {\n  |    ----      ^^^ expected `i32`, found `()`\n  |\n```\n\n### `yield`\n\n`yield` is a type which doesn't have any return type.\n\n```rust\n#![feature(yield_helper)]\n\nasync fn foo() -> i32 {\n  // error: yield",
+          "judged": " check `yield` with `return`\n  |\n  = help: the following implementations of `Iterator` are not allowed: `Iterator::next`\nhelp: consider using `yield` instead: `yield`",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 1
+        },
+        {
+          "output": " consider using `()` as the type of the argument\n3 |     6;\n  |          - `()` cannot be generic over a type parameter, as `()` would be `()`\n4 |     6;\n  |\n5 |     let _: i32 = fg;\n  |\nnote: `()` is an `impl` block that wraps a `()` which takes no arguments, as it returns a\n  `()`\n6 |     7;\n  |\nnote: This is an unsafe fix and may change runtime behavior\n7 |     8;\n  |\nnote:",
+          "judged": " consider using `()` as the type of the argument\n3 |     6;\n  |          - `()` cannot be generic over a type parameter, as `()` would be `()`\n4 |     6;",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 2
+        },
+        {
+          "output": " consider using `()` as the body of a `match`\n3 |     3;\n  |      ^^^^^^^^ expected `i32`, found `()`\n  |\n  = help: the following `()` is not a function and does not implement `()`\n\nFor more information about this error, try `rustc --explain E0308`.\nerror: could not compile `E0308` (bin \"E0308\") due to 1 previous error\n```\n\n### Errors with `MismatchedType`\n\nThe `MismatchedType` type is used to indicate that a type",
+          "judged": " consider using `()` as the body of a `match`\n3 |     3;\n  |      ^^^^^^^^ expected `i32`, found `()`\n  |",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 3
+        },
+        {
+          "output": " try to infer `return None` for `()`\n  |\n  = help: `return None` is an `i32` that is not a subtype of `i32`\nhelp: Replace `return None` with `return None`\n  |\n  = help: try calling `return None` with a subtype of `i32`\nhelp: Replace `return None` with `return None`\n  |\n1 | fn five() -> i32 {\n  |    ----      ^^^^^^ expected `i32`, found `()`\n```\n\n## `if` and `while",
+          "judged": " try to infer `return None` for `()`\n  |\n  = help: `return None` is an `i32` that is not a subtype of `i32`\nhelp: Replace `return None` with `return None`",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 4
+        },
+        {
+          "output": " consider using `yield` instead of `()`\n  |\n  = help: `yield` may be more complex than `()`\n```\n\n## Negative types\n\nThe first two-argument tuples are equivalent to the second one. The second\nthree-argument tuple is equivalent to the second one. The third argument is\n`i32`, `i64`, `u64`, and `isize`.\n\n```py\nfrom ty_extensions import static_assert\nfrom ty_extensions._internal import is_equivalent_to\n\nclass A: ...\nclass B(A): ...\n\ndef f(a: A",
+          "judged": " consider using `yield` instead of `()`\n  |\n  = help: `yield` may be more complex than `()`\n```",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "mutable_reference",
+      "kind": "fix",
+      "prompt": "error[E0596]: cannot borrow `*v` as mutable, as it is behind a `&` reference\n --> src/main.rs:2:5\n  |\n2 |     v.push(1);\n  |     ^ `v` is a `&` reference, so it cannot be borrowed as mutable\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " consider borrowing a reference here\n --> src/main.rs:5:5\n  |\n5 |     v.push(1);\n  |     ^ `v` is a `&` reference, so it cannot be borrowed as mutable\n  |\n  = help: the suggestion is when you use `v.push(2)` instead of `v.push(3)`\n```\n\n### `Vec`\n\nAvoid the types of the elements of a `Vec`, even when they are not well-typed:\n\n```rust\nlet mut x = Vec::new",
+          "judged": " consider borrowing a reference here\n --> src/main.rs:5:5\n  |\n5 |     v.push(1);",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 1
+        },
+        {
+          "output": " consider using `ref` instead: `ref mut`\n  |\n  -     let _ = &mut v.push(1);\n  -     let _ = &mut *v.push(2);\n  -     let _ = &mut *v.push(3);\n  -     let _ = &mut *v.push(4);\n  -     let _ = &mut *v.push(5);\n  -     let _ = &mut *v.push(6);\n  -     let _ = &mut *v.push(7);\n  -    ",
+          "judged": " consider using `ref` instead: `ref mut`\n  |\n  -     let _ = &mut v.push(1);\n  -     let _ = &mut *v.push(2);",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 2
+        },
+        {
+          "output": " consider using `ref` instead of `ref`\n  |\n  = help: use `ref` instead of `ref` as it is behind a `&` reference\n --> src/main.rs:3:5\n  |\n3 |     let x = &v.push(1);\n  |     ^ `v` is a `&` reference, so it cannot be borrowed as mutable\n  |\nhelp: consider using `ref` instead of `ref`\n  |\n  = help: use `ref` instead of `ref` as it is behind a `&` reference\n",
+          "judged": " consider using `ref` instead of `ref`\n  |\n  = help: use `ref` instead of `ref` as it is behind a `&` reference\n --> src/main.rs:3:5",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 3
+        },
+        {
+          "output": " consider borrowing `v` or `v.push(2)` as mutable, as it is behind a `&` reference\n --> src/main.rs:2:5\n  |\n2 |     v.push(1);\n  |     ^ `v.push(2)` is not allowed here as mutable is behind a `&` reference\n  |\n```\n\n#### Closing the Box\n\nThe following code example shows how to destructure a box:\n\n```rust\nlet x: Box<i32> = Box::new(42);\nlet y: Box<i32",
+          "judged": " consider borrowing `v` or `v.push(2)` as mutable, as it is behind a `&` reference\n --> src/main.rs:2:5\n  |\n2 |     v.push(1);",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 4
+        },
+        {
+          "output": " consider using `let mut v = Vec::new()`\n  |\n2 |     v.push(1);\n  |     ^ `v` is borrowed as mutable, as it is behind a `&` reference\n  |\n3 |     v.push(2);\n  |     ^ `v` is a `&` reference, so it cannot be borrowed as mutable\n  |\n4 |     v.push(3);\n  |     ^ `v` is a `&` reference, so it cannot be borrowed as mutable\n  |\n5 |     v.push(",
+          "judged": " consider using `let mut v = Vec::new()`\n  |\n2 |     v.push(1);\n  |     ^ `v` is borrowed as mutable, as it is behind a `&` reference",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "str_to_int",
+      "kind": "fix",
+      "prompt": "error[E0308]: mismatched types\n --> src/main.rs:2:18\n  |\n2 |     let x: i32 = \"5\";\n  |            ---   ^^^ expected `i32`, found `&str`\n  |            |\n  |            expected due to this\nhelp:",
+      "samples": [
+        {
+          "output": " Consider using `x` to compare the type of the type\n  |\n  -     let x: i32 = \"5\";\n  -     let y: i32 = \"6\";\n  -     let z: i32 = \"7\";\n  -     let z: i32 = \"7\";\n  -     let z: i32 = \"7\";\n  -     let z: i32 = \"7\";\n  -     let z: i32 = \"7\";\n  -     let z: i32 = \"7\";\n  -     let z: i32 = \"7\";\n  -     let z:",
+          "judged": " Consider using `x` to compare the type of the type\n  |\n  -     let x: i32 = \"5\";\n  -     let y: i32 = \"6\";",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 1
+        },
+        {
+          "output": " consider using `x` to expose type parameters to the compiler\n  |\n  = help: consider using `x` because it is not a type parameter\n```\n\nAnother possibility is to use a type which has a type with a generic parameter:\n\n```\ntype Foo = Box<i32>;\n\nfn foo(x: &Foo) {\n    let x: Box<i32>;\n    foo(x);\n    foo(x);\n}\n```\n\nNote that `Foo` does not have a generic parameter. In this case, the\nreturn type is not a concrete type",
+          "judged": " consider using `x` to expose type parameters to the compiler\n  |\n  = help: consider using `x` because it is not a type parameter\n```",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 2
+        },
+        {
+          "output": " consider using `x` to be `42`: expected `i32`, found `str`\nhelp: consider using `x` to be `42`: expected `i32`, found `str`\nhelp: consider using `x` to be `42`: expected `i32`, found `str`\n  |\n  - from a import import `foo` as `foo` as `foo`\n3 |     let x: i32 = \"5\".parse().unwrap();\n  |                 ^ expected `i32`, found `str`\nhelp: consider using `x` to be `42`:",
+          "judged": " consider using `x` to be `42`: expected `i32`, found `str`\nhelp: consider using `x` to be `42`: expected `i32`, found `str`\nhelp: consider using `x` to be `42`: expected `i32`, found `str`\n  |",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 3
+        },
+        {
+          "output": " consider using `type()` in `type()`\n  |\n2 |     let x: i32 = \"5\";\n  |             ---   ^^^^^ expected `i32`, found `&str`\n  |\n  = help: or less: expected `i32`, found `&int`\nhelp: consider using `type()` in `type()`\n  = help: consider using `type()` in `type()`\n  = help: consider using `type()` in `type()`\n  = help: consider using `type()` in `type()`\n  = help: consider using `type()` in `type()`",
+          "judged": " consider using `type()` in `type()`\n  |\n2 |     let x: i32 = \"5\";\n  |             ---   ^^^^^ expected `i32`, found `&str`",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 4
+        },
+        {
+          "output": " consider using `std::io::Write` to write the type `std::io::Write`\n  |\n  = note: expected `&str`\nhelp: consider using `std::io::Write` to write the type `std::io::Write`\n  |\n3 |     let x: i32 = \"5\";\n  |            ---   ^^^ expected `i32`, found `&str`\n  |\n  = note: expected `&str`\nhelp: consider using `std::io::Write` to write the type `std::io::Write`\n  |\n1",
+          "judged": " consider using `std::io::Write` to write the type `std::io::Write`\n  |\n  = note: expected `&str`\nhelp: consider using `std::io::Write` to write the type `std::io::Write`",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 5
+        }
+      ]
+    }
+  ]
+}

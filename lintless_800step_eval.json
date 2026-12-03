@@ -1,0 +1,399 @@
+{
+  "run": "runs/lintless-finetune",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "max_tokens": 120,
+  "temperature": 0.5,
+  "summary": {
+    "fix": {
+      "tasks": 8,
+      "samples": 40,
+      "passed": 18,
+      "rate": 0.45,
+      "any@5": 0.5
+    }
+  },
+  "tasks": [
+    {
+      "id": "use_after_move",
+      "kind": "fix",
+      "prompt": "error[E0382]: borrow of moved value: `s`\n --> src/main.rs:4:20\n  |\n2 |     let s = String::from(\"hello\");\n  |         - move occurs because `s` has type `String`, which does not implement the `Copy` trait\n3 |     let t = s;\n  |             - value moved here\n4 |     println!(\"{}\", s);\n  |                    ^ value borrowed here after move\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " consider cloning the value before moving it: change `let t = s;` to `let t = s.clone();` so the original `s` is still usable\n",
+          "judged": " consider cloning the value before moving it: change `let t = s;` to `let t = s.clone();` so the original `s` is still usable",
+          "passed": true,
+          "stage": "pass",
+          "detail": ".clone()",
+          "seed": 1
+        },
+        {
+          "output": " consider cloning the value: `let t = s;` to keep `s` available, or_init `re` is required to use `t.clone()`\n",
+          "judged": " consider cloning the value: `let t = s;` to keep `s` available, or_init `re` is required to use `t.clone()`",
+          "passed": true,
+          "stage": "pass",
+          "detail": ".clone()",
+          "seed": 2
+        },
+        {
+          "output": " consider cloning the value before moving it: change `let t = s;` to `let t = s.clone();` so the original `s` is still usable\n",
+          "judged": " consider cloning the value before moving it: change `let t = s;` to `let t = s.clone();` so the original `s` is still usable",
+          "passed": true,
+          "stage": "pass",
+          "detail": ".clone()",
+          "seed": 3
+        },
+        {
+          "output": " consider cloning the value before moving it: change `let t = s;` to `let t = s.clone();` so the original `s` is still usable\n",
+          "judged": " consider cloning the value before moving it: change `let t = s;` to `let t = s.clone();` so the original `s` is still usable",
+          "passed": true,
+          "stage": "pass",
+          "detail": ".clone()",
+          "seed": 4
+        },
+        {
+          "output": " consider cloning the value before moving it: change `let t = s;` to `let t = s.clone();` so the original `s` is still usable\n",
+          "judged": " consider cloning the value before moving it: change `let t = s;` to `let t = s.clone();` so the original `s` is still usable",
+          "passed": true,
+          "stage": "pass",
+          "detail": ".clone()",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "assign_immutable",
+      "kind": "fix",
+      "prompt": "error[E0384]: cannot assign twice to immutable variable `x`\n --> src/main.rs:3:5\n  |\n2 |     let x = 5;\n  |         - first assignment to `x`\n3 |     x = 6;\n  |     ^^^^^ cannot assign twice to immutable variable\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " the binding is immutable; create a mutable reference in the `impl` method and the variable name.\n3 |     let x = 5;\n  |         +++\n",
+          "judged": " the binding is immutable; create a mutable reference in the `impl` method and the variable name.\n3 |     let x = 5;\n  |         +++",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 1
+        },
+        {
+          "output": " make the variable mutable by changing `let x = 5;` to `let mut x = 5;`\n",
+          "judged": " make the variable mutable by changing `let x = 5;` to `let mut x = 5;`",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut x",
+          "seed": 2
+        },
+        {
+          "output": " make the variable mutable by changing `let x = 5;` to `let mut x = 5;`\n",
+          "judged": " make the variable mutable by changing `let x = 5;` to `let mut x = 5;`",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut x",
+          "seed": 3
+        },
+        {
+          "output": " mark the binding mutable: `let x = 5;` is required to modify through a `let` statement\n  |\n3 |     let x = 5;\n  |         - first assignment to `x`\n4 |     let x = 10;\n  |         +++\n",
+          "judged": " mark the binding mutable: `let x = 5;` is required to modify through a `let` statement\n  |\n3 |     let x = 5;\n  |         - first assignment to `x`",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 4
+        },
+        {
+          "output": " make the variable mutable by changing `let x = 5;` to `let mut x = 5;`\n",
+          "judged": " make the variable mutable by changing `let x = 5;` to `let mut x = 5;`",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut x",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "typo_variable",
+      "kind": "fix",
+      "prompt": "error[E0425]: cannot find value `cont` in this scope\n --> src/main.rs:3:20\n  |\n3 |     println!(\"{}\", cont);\n  |                    ^^^^\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " the `move` function was declared inside the `#![feature(target_feature_11)]`\n",
+          "judged": " the `move` function was declared inside the `#![feature(target_feature_11)]`",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 1
+        },
+        {
+          "output": " `cont` is not in scope; use `std::io::stdout` or create an `io::stdout` value, use `std::io::stdout` or create an `io::stdout` value, use `std::io::stdout` or create an `io::stdout` value, use `std::io::stdout` or create an `io::stdout` value, use `std::io::stdout` or create an `io::stdout` value, use `std::io::stdout` or create an",
+          "judged": " `cont` is not in scope; use `std::io::stdout` or create an `io::stdout` value, use `std::io::stdout` or create an `io::stdout` value, use `std::io::stdout` or create an `io::stdout` value, use `std::io::stdout` or create an `io::stdout` value, use `std::io::stdout` or create an `io::stdout` value, use `std::io::stdout` or create an",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 2
+        },
+        {
+          "output": " `cont` is not a `&` reference, so the data it refers to cannot be borrowed as mutable\n  |\n38 |     let _ = &mut *cont;\n  |         +++\n",
+          "judged": " `cont` is not a `&` reference, so the data it refers to cannot be borrowed as mutable\n  |\n38 |     let _ = &mut *cont;\n  |         +++",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 3
+        },
+        {
+          "output": " `cont` is not an annotated type, but the data it refers to in the function\n  |\n3 |     println!(\"{}\", cont);\n  |                    ^^^^^^^ cannot find value `cont` in this scope\n4 |     for x in container {\n  |               ^^^^^^^ cannot find value `cont` in this scope\n5 |     if let Some(x) = cont.get(0) {\n  |                   ^^^^^ cannot find value `cont` in this scope\n6 |     println!(\"{}\", cont);\n  |                    ^^^^^^",
+          "judged": " `cont` is not an annotated type, but the data it refers to in the function\n  |\n3 |     println!(\"{}\", cont);\n  |                    ^^^^^^^ cannot find value `cont` in this scope",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 4
+        },
+        {
+          "output": " `cont` is a `&` reference, so the data it refers to cannot be borrowed as mutable\n  |\nhelp: consider changing this to be a mutable reference in the `impl` method and the `trait` definition\n  |\n51 | pub fn assert_app(mut cont: &mut Vec<String>, mut cont: Vec<String>) {\n  |                            +++\n",
+          "judged": " `cont` is a `&` reference, so the data it refers to cannot be borrowed as mutable\n  |\nhelp: consider changing this to be a mutable reference in the `impl` method and the `trait` definition\n  |",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "push_immutable_vec",
+      "kind": "fix",
+      "prompt": "error[E0596]: cannot borrow `v` as mutable, as it is not declared as mutable\n --> src/main.rs:3:5\n  |\n3 |     v.push(1);\n  |     ^ cannot borrow as mutable\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " mutable reference\n  |\n4 |     let mut v = vec![1, 2, 3];\n  |         +++\n",
+          "judged": " mutable reference\n  |\n4 |     let mut v = vec![1, 2, 3];\n  |         +++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut v",
+          "seed": 1
+        },
+        {
+          "output": " consider changing this to be mutable\n  |\n3 |     let mut v = Vec::with_capacity(16);\n  |         +++\n",
+          "judged": " consider changing this to be mutable\n  |\n3 |     let mut v = Vec::with_capacity(16);\n  |         +++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut v",
+          "seed": 2
+        },
+        {
+          "output": " consider changing this to be mutable\n  |\n30 |     let mut v = vec![1, 2, 3];\n  |         +++\n",
+          "judged": " consider changing this to be mutable\n  |\n30 |     let mut v = vec![1, 2, 3];\n  |         +++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut v",
+          "seed": 3
+        },
+        {
+          "output": " consider changing this to be mutable\n  |\n3 |     let mut v = vec![1, 2, 3];\n  |         +++\n",
+          "judged": " consider changing this to be mutable\n  |\n3 |     let mut v = vec![1, 2, 3];\n  |         +++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut v",
+          "seed": 4
+        },
+        {
+          "output": " consider changing this to be mutable\n  |\n4 |     let mut v = Vec::with_capacity(16);\n  |         ------------------- key moved here\n5 |     for i in 0..16 {\n  |         +++\n",
+          "judged": " consider changing this to be mutable\n  |\n4 |     let mut v = Vec::with_capacity(16);\n  |         ------------------- key moved here",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut v",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "missing_import",
+      "kind": "fix",
+      "prompt": "error[E0433]: cannot find type `HashMap` in this scope\n --> src/main.rs:2:17\n  |\n2 |     let mut m = HashMap::new();\n  |                 ^^^^^^^ use of undeclared type `HashMap`\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " consider importing one of these structs\n  |\n1   + use std::collections::HashMap;\n  |\n2   + use std::collections::HashMap;\n  |\nhelp: you can `clone` the value and consume it, but this might not be your desired behavior\n  |\n2 |     let mut m = HashMap::new();\n  |                 ^^^^^^   +\n",
+          "judged": " consider importing one of these structs\n  |\n1   + use std::collections::HashMap;\n  |",
+          "passed": true,
+          "stage": "pass",
+          "detail": "use std::collections::HashMap",
+          "seed": 1
+        },
+        {
+          "output": " add `use std::collections::HashMap;` at the top of the file\n",
+          "judged": " add `use std::collections::HashMap;` at the top of the file",
+          "passed": true,
+          "stage": "pass",
+          "detail": "use std::collections::HashMap",
+          "seed": 2
+        },
+        {
+          "output": " add `use std::collections::HashMap;` at the top of the file\n",
+          "judged": " add `use std::collections::HashMap;` at the top of the file",
+          "passed": true,
+          "stage": "pass",
+          "detail": "use std::collections::HashMap",
+          "seed": 3
+        },
+        {
+          "output": " add `use std::collections::HashMap;` at the top of the file to bring `HashMap` into scope\n",
+          "judged": " add `use std::collections::HashMap;` at the top of the file to bring `HashMap` into scope",
+          "passed": true,
+          "stage": "pass",
+          "detail": "use std::collections::HashMap",
+          "seed": 4
+        },
+        {
+          "output": " add `use std::collections::HashMap;` at the top of the file\n",
+          "judged": " add `use std::collections::HashMap;` at the top of the file",
+          "passed": true,
+          "stage": "pass",
+          "detail": "use std::collections::HashMap",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "trailing_semicolon",
+      "kind": "fix",
+      "prompt": "error[E0308]: mismatched types\n --> src/main.rs:1:14\n  |\n1 | fn five() -> i32 {\n  |    ----      ^^^ expected `i32`, found `()`\n  |    |\n  |    implicitly returns `()` as its body has no tail or `return` expression\n2 |     5;\n  |      - help:",
+      "samples": [
+        {
+          "output": " reorder the parameters: `params.values()` so the data it refers to cannot be borrowed as mutable\n  |\nhelp: the `params` is a mutable reference, so the data it refers to cannot be borrowed as mutable\n  |\n1 | fn ten() -> i32 {\n  |         +\n",
+          "judged": " reorder the parameters: `params.values()` so the data it refers to cannot be borrowed as mutable\n  |\nhelp: the `params` is a mutable reference, so the data it refers to cannot be borrowed as mutable\n  |",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 1
+        },
+        {
+          "output": " remove the unnecessary generic argument\n  |\nhelp: or `:` for an argument, or `=` for a list\n  |\n1 | fn five() -> i32 {\n  |    ----      ^^^ expected `i32`, found `()`\n  |    |\n  |    implicitly returns `()` as its body has no tail or a tail or `return` expression\n2 |     10^(|x| x.is_start()) || x == 42\n  |                    ^^^^^^^ cannot borrow as mutable\n  |\nhelp: consider changing this to be",
+          "judged": " remove the unnecessary generic argument\n  |\nhelp: or `:` for an argument, or `=` for a list\n  |",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 2
+        },
+        {
+          "output": " remove the unnecessary generic argument\n  |\n3 |     lets = some_rules().sse2();\n  |                 ^^^^^^^^^^^^^^^ expected `i32`, found `()`\n  |\nhelp: ...or alternatively, you might want to return an owned value\n  |\n3 |     lets = some_rules().sse2();\n  |                 ^^^^^^^^^^^^\n",
+          "judged": " remove the unnecessary generic argument\n  |\n3 |     lets = some_rules().sse2();\n  |                 ^^^^^^^^^^^^^^^ expected `i32`, found `()`",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 3
+        },
+        {
+          "output": " remove the unnecessary generics\n  |\n3 |     for _ in 0..10 {\n  |                            ^^^^^^^ expected `i32`, found `()`\n  |\nhelp: the `for` loop is evaluated in the loop to force- drop the block.\nhelp: reversed the block to make the loop more pleasant\n",
+          "judged": " remove the unnecessary generics\n  |\n3 |     for _ in 0..10 {\n  |                            ^^^^^^^ expected `i32`, found `()`",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 4
+        },
+        {
+          "output": " remove the unnecessary generics\n  |\nhelp: or `|` for an exclusive range\n  |\n1 | fn five() -> i32 {\n  |   ~~~~\n",
+          "judged": " remove the unnecessary generics\n  |\nhelp: or `|` for an exclusive range\n  |",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "mutable_reference",
+      "kind": "fix",
+      "prompt": "error[E0596]: cannot borrow `*v` as mutable, as it is behind a `&` reference\n --> src/main.rs:2:5\n  |\n2 |     v.push(1);\n  |     ^ `v` is a `&` reference, so it cannot be borrowed as mutable\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " consider changing this to be a mutable reference\n  |\n4 | pub(crate) fn push_cc_arg_full(v: &mut usize, flag: OsString) {\n  |                        +++\n",
+          "judged": " consider changing this to be a mutable reference\n  |\n4 | pub(crate) fn push_cc_arg_full(v: &mut usize, flag: OsString) {\n  |                        +++",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 1
+        },
+        {
+          "output": " consider changing this to be a mutable reference\n  |\n4 |     pub(crate) fn push(&mut self, i: usize) {\n  |                         ~~~~~~~~~\n",
+          "judged": " consider changing this to be a mutable reference\n  |\n4 |     pub(crate) fn push(&mut self, i: usize) {\n  |                         ~~~~~~~~~",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 2
+        },
+        {
+          "output": " consider changing this to be a mutable reference\n  |\n4 |     pub(crate) fn push(&mut self, v: &mut [i32]) {\n  |                         -  ^^^ `v` is a `&` reference, so the data it refers to cannot be borrowed as mutable\n  |\nhelp: consider changing this to be a mutable reference\n  |\n4 |     pub(crate) fn push(&mut self, v: &mut [i32]) {\n  |                         ~~~~~~~~~\n",
+          "judged": " consider changing this to be a mutable reference\n  |\n4 |     pub(crate) fn push(&mut self, v: &mut [i32]) {\n  |                         -  ^^^ `v` is a `&` reference, so the data it refers to cannot be borrowed as mutable",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 3
+        },
+        {
+          "output": " consider changing this to be a mutable reference\n  |\n3 | pub (crate) fn push_i32(&mut self, value: i32) {\n  |                         ~~~~~~~~~\n",
+          "judged": " consider changing this to be a mutable reference\n  |\n3 | pub (crate) fn push_i32(&mut self, value: i32) {\n  |                         ~~~~~~~~~",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 4
+        },
+        {
+          "output": " consider changing this to be a mutable reference\n  |\n3 | pub (crate) fn insert(&mut self, v: Vec<usize>) -> usize {\n  |                     ~~~~~~~~~\n",
+          "judged": " consider changing this to be a mutable reference\n  |\n3 | pub (crate) fn insert(&mut self, v: Vec<usize>) -> usize {\n  |                     ~~~~~~~~~",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "str_to_int",
+      "kind": "fix",
+      "prompt": "error[E0308]: mismatched types\n --> src/main.rs:2:18\n  |\n2 |     let x: i32 = \"5\";\n  |            ---   ^^^ expected `i32`, found `&str`\n  |            |\n  |            expected due to this\nhelp:",
+      "samples": [
+        {
+          "output": " consider borrowing here\n  |\n2 |     let x = 42;\n  |         --- first borrowed here\n3 |     let x = 42;\n  |         ------ first borrowed here\n4 |     println!(\"{}\", x);\n  |                    ^ cannot borrow as mutable\n  |\nhelp: consider changing this to be mutable\n  |\n2 |     let mut x = 42;\n  |         ------ first borrowed here\n3 |     let x = 42;\n  |         ------ first borrowed here\n4 |     println!(\"{}\", x);\n  |",
+          "judged": " consider borrowing here\n  |\n2 |     let x = 42;\n  |         --- first borrowed here",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 1
+        },
+        {
+          "output": " consider borrowing here\n  |\n2 |     let x: i32 = \"5\");\n  |         +---^ mismatched types\n  |\nhelp: the type constructed contains `Box<str>` because the type of the argument isferences `Self::Type`, but the type of the argument isferences `Self::Type` cannot be used to change the type of the error. This is because `Box<str>` is not a `&` reference, so the data it refers to cannot be borrowed as mutable cannot be borrowed as mutable\n2 |     Box::",
+          "judged": " consider borrowing here\n  |\n2 |     let x: i32 = \"5\");\n  |         +---^ mismatched types",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 2
+        },
+        {
+          "output": " consider borrowing here\n  |\n2 |     let x = \"5\".clone();\n  |             +++\n",
+          "judged": " consider borrowing here\n  |\n2 |     let x = \"5\".clone();\n  |             +++",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 3
+        },
+        {
+          "output": " consider borrowing here\n  |\n2 |     let x: i32 = \"3\".into();\n  |             ------ stability.rs:2:6\n  |                    +\n",
+          "judged": " consider borrowing here\n  |\n2 |     let x: i32 = \"3\".into();\n  |             ------ stability.rs:2:6",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 4
+        },
+        {
+          "output": " consider borrowing here\n  |\n2 |     let x: i32 = \"5\";\n  |             ---- borrowed here\n3 |     let x: i32 = \"6\".into();\n  |                      +\n",
+          "judged": " consider borrowing here\n  |\n2 |     let x: i32 = \"5\";\n  |             ---- borrowed here",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 5
+        }
+      ]
+    }
+  ]
+}
