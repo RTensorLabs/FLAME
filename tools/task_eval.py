@@ -35,6 +35,13 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+try:
+    import mlflow
+    import dagshub_setup as _dh
+    _MLFLOW = True
+except ImportError:
+    _MLFLOW = False
+
 DEFAULT_RUN = "runs/rust-30m-dgx-20261102-stage2"
 DEFAULT_TASKS = Path(__file__).resolve().parent / "eval" / "rust_tasks.json"
 
@@ -251,6 +258,25 @@ def main() -> int:
                   "temperature": args.temperature, "summary": summary, "tasks": results}
         Path(args.out).write_text(json.dumps(report, indent=2))
         print(f"\nAll samples saved to {args.out}")
+
+    if _MLFLOW and summary and _dh.setup():
+        run_label = Path(args.run).name
+        with mlflow.start_run(run_name=f"eval-{run_label}"):
+            mlflow.log_params({
+                "eval_run":    args.run,
+                "seeds":       args.seeds,
+                "max_tokens":  args.max_tokens,
+                "temperature": args.temperature,
+            })
+            for kind, s in summary.items():
+                prefix = kind
+                mlflow.log_metrics({
+                    f"{prefix}_rate":              s["rate"],
+                    f"{prefix}_passed":            s["passed"],
+                    f"{prefix}_samples":           s["samples"],
+                    f"{prefix}_any_at_{args.seeds}": s[f"any@{args.seeds}"],
+                })
+
     return 0
 
 

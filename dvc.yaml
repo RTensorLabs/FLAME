@@ -1,0 +1,95 @@
+stages:
+  fetch:
+    desc: "Download and extract Rust code, docs, errors, and English corpora"
+    cmd: bash tools/fetch_corpus.sh
+    outs:
+      - data/rust-code:
+          cache: true
+          persist: true
+      - data/rust-docs:
+          cache: true
+          persist: true
+      - data/rustc-errors:
+          cache: true
+          persist: true
+      - data/english:
+          cache: true
+          persist: true
+
+  prepare:
+    desc: "Train BPE tokenizer and tokenize all sources into .bin files"
+    cmd: >
+      target/release/flame tokenizer train
+        --input data/rust-code --input data/rust-docs --input data/english
+        --vocab-size 8192 --out data/tokenizers/rust-en-8k.json --sample-mb 100 &&
+      target/release/flame prepare
+        --input data/rust-code --tokenizer data/tokenizers/rust-en-8k.json
+        --out data/rust-code-tokens &&
+      target/release/flame prepare
+        --input data/rust-docs --tokenizer data/tokenizers/rust-en-8k.json
+        --out data/rust-docs-tokens &&
+      target/release/flame prepare
+        --input data/rustc-errors --tokenizer data/tokenizers/rust-en-8k.json
+        --out data/rustc-errors-tokens &&
+      target/release/flame prepare
+        --input data/english --tokenizer data/tokenizers/rust-en-8k.json
+        --out data/english-tokens
+    deps:
+      - data/rust-code
+      - data/rust-docs
+      - data/rustc-errors
+      - data/english
+    outs:
+      - data/tokenizers/rust-en-8k.json
+      - data/rust-code-tokens
+      - data/rust-docs-tokens
+      - data/rustc-errors-tokens
+      - data/english-tokens
+
+  train-stage1:
+    desc: "Pre-train 30M Rust + English base model (stage 1, ~1B tokens)"
+    cmd: python3 tools/torch_train.py --config configs/dgx-30m-stage1.toml --run runs/rust-30m-stage1
+    deps:
+      - configs/dgx-30m-stage1.toml
+      - data/tokenizers/rust-en-8k.json
+      - data/rust-code-tokens
+      - data/rust-docs-tokens
+      - data/english-tokens
+    outs:
+      - runs/rust-30m-stage1:
+          cache: false   # large; push manually with: dvc push
+          persist: true
+
+  train-stage2:
+    desc: "Annealing pass (stage 2, ~330M tokens); starts from stage 1 weights"
+    cmd: python3 tools/torch_train.py --config configs/dgx-30m-stage2.toml --run runs/rust-30m-stage2
+    deps:
+      - configs/dgx-30m-stage2.toml
+      - runs/rust-30m-stage1
+      - data/tokenizers/rust-en-8k.json
+      - data/rust-code-tokens
+      - data/rust-docs-tokens
+      - data/rustc-errors-tokens
+      - data/english-tokens
+    outs:
+      - runs/rust-30m-stage2:
+          cache: false
+          persist: true
+
+  eval:
+    desc: "Task eval: code-completion + error-fix, checked with rustc"
+    cmd: >
+      python3 tools/task_eval.py
+        --run runs/rust-30m-stage2
+        --seeds 10
+        --out eval-results.json &&
+      python3 tools/eval_report.py
+        --model "stage2=eval-results.json"
+        --title "FLAME Rust 30M"
+        --out eval-report.md
+    deps:
+      - runs/rust-30m-stage2
+      - tools/eval/rust_tasks.json
+    outs:
+      - eval-results.json
+      - eval-report.md

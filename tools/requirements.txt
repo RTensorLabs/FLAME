@@ -1,0 +1,6 @@
+numpy
+torch
+safetensors
+mlflow>=2.0
+dagshub>=0.3
+dvc>=3.0

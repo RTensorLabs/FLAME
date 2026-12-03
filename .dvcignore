@@ -1,0 +1,14 @@
+# Rust build artifacts
+/target
+
+# Python
+__pycache__
+*.pyc
+*.egg-info
+.venv
+
+# Deployment outputs (not ML artifacts)
+/deploy/web/out
+
+# DGX recovery archives (tracked separately on GitHub releases)
+/flame-recovery
