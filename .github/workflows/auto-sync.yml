@@ -1,36 +1,29 @@
-name: Sync fork with upstream
+name: Sync to personal repo (rohxn08/FLAME)
 
 on:
-  schedule:
-    - cron: '0 */6 * * *'
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout fork
+      - name: Checkout source
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Configure git
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-      - name: Add upstream remote
-        run: git remote add upstream https://github.com/rohxn08/FLAME.git
-
-      - name: Fetch upstream
-        run: git fetch upstream
-
-      - name: Reset to upstream main and force-push
+      - name: Push to rohxn08/FLAME
         run: |
-          git checkout main
-          git reset --hard upstream/main
-          git push origin main --force
+          git remote add personal https://x-access-token:${{ secrets.PERSONAL_REPO_TOKEN }}@github.com/rohxn08/FLAME.git
+          git push personal main --force
