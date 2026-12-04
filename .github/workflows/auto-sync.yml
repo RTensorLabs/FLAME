@@ -2,8 +2,6 @@ name: Sync to personal repo (rohxn08/FLAME)
 
 on:
   push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
@@ -26,4 +24,5 @@ jobs:
       - name: Push to rohxn08/FLAME
         run: |
           git remote add personal https://x-access-token:${{ secrets.PERSONAL_REPO_TOKEN }}@github.com/rohxn08/FLAME.git
-          git push personal main --force
+          git push personal --all --force
+          git push personal --tags --force
