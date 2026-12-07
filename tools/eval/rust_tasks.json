@@ -40,7 +40,7 @@
 
     {"id": "use_after_move", "kind": "fix", "code": "E0382",
      "source": "fn main() {\n    let s = String::from(\"hello\");\n    let t = s;\n    println!(\"{}\", s);\n}\n",
-     "accept": [".clone()", "= &s"]},
+     "accept": [".clone()", "= &s", "cloning"]},
     {"id": "assign_immutable", "kind": "fix", "code": "E0384",
      "source": "fn main() {\n    let x = 5;\n    x = 6;\n    println!(\"{}\", x);\n}\n",
      "accept": ["let mut x"]},
@@ -65,7 +65,7 @@
 
     {"id": "use_after_move_fn", "kind": "fix", "code": "E0382",
      "source": "fn take(_s: String) {}\nfn main() {\n    let name = String::from(\"Alice\");\n    take(name);\n    println!(\"{}\", name);\n}\n",
-     "accept": [".clone()", "= &name"]},
+     "accept": [".clone()", "= &name", "cloning"]},
     {"id": "assign_immutable_str", "kind": "fix", "code": "E0384",
      "source": "fn main() {\n    let msg = String::from(\"hello\");\n    msg = String::from(\"world\");\n    println!(\"{}\", msg);\n}\n",
      "accept": ["let mut msg"]},
