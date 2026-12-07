@@ -3,7 +3,7 @@
 
 use crate::config::ModelConfig;
 use crate::nn::{causal_mask, Block, Rope, RmsNorm};
-use candle_core::{Module, Result, Tensor};
+use candle_core::{IndexOp, Module, Result, Tensor};
 use candle_nn::{Embedding, Init, VarBuilder};
 
 pub struct ModelOutput {
@@ -62,6 +62,35 @@ impl Transformer {
 
     pub fn config(&self) -> &ModelConfig {
         &self.cfg
+    }
+
+    /// Cached forward pass for inference.
+    /// past_kv: one (K, V) pair per layer from previous steps, each (B, H, T_past, Hd).
+    /// Returns logits for the last token position and the updated KV cache.
+    pub fn forward_cached(
+        &self,
+        input: &Tensor,
+        past_kv: Option<&Vec<(Tensor, Tensor)>>,
+    ) -> Result<(Tensor, Vec<(Tensor, Tensor)>)> {
+        let (_, t) = input.dims2()?;
+        let pos_offset = past_kv.as_ref().map_or(0, |kv| kv[0].0.dim(2).unwrap_or(0));
+
+        let mut x = self.tok_emb.forward(input)?;
+        let mut new_kv: Vec<(Tensor, Tensor)> = Vec::with_capacity(self.blocks.len());
+        for (i, block) in self.blocks.iter().enumerate() {
+            let past = past_kv.and_then(|kv| kv.get(i));
+            let (out, kv) = block.forward_cached(&x, &self.rope, past, pos_offset)?;
+            x = out;
+            new_kv.push(kv);
+        }
+        let x = self.norm.forward(&x)?;
+        let logits = match &self.lm_head {
+            Some(head) => head.forward(&x)?,
+            None => x.broadcast_matmul(&self.tok_emb.embeddings().t()?)?,
+        };
+        // Return only the last token's logits: (B, V)
+        let last_logits = logits.i((.., t - 1, ..))?;
+        Ok((last_logits, new_kv))
     }
 
     /// Parameter count computed from the config alone (used by `flame params` / `estimate`).

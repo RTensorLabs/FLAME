@@ -57,6 +57,42 @@ pub fn next_token<M: LanguageModel + ?Sized>(model: &M, ids: &[u32], temperature
     Ok(sample(&last, temperature, top_k, rng))
 }
 
+/// Cached generation: prefills the prompt once, then generates one token at a time.
+/// Much faster than `generate` for long prompts because attention is O(1) per step instead of O(T).
+pub fn generate_cached(model: &crate::model::Transformer, prompt: &[u32], opts: &SampleOptions, device: &Device) -> Result<Vec<u32>> {
+    let mut rng = StdRng::seed_from_u64(opts.seed);
+    let mut ids = prompt.to_vec();
+    if ids.is_empty() {
+        ids.push(crate::tokenizer::EOS_ID);
+    }
+
+    // Prefill: run the full prompt through the model, build the initial KV cache.
+    let prompt_tensor = Tensor::new(ids.as_slice(), device)?.unsqueeze(0)?;
+    let (last_logits, mut kv_cache) = model.forward_cached(&prompt_tensor, None)?;
+    let last = last_logits.squeeze(0)?.to_dtype(DType::F32)?.to_vec1::<f32>()?;
+    let next = sample(&last, opts.temperature, opts.top_k, &mut rng);
+    if Some(next) == opts.stop_token {
+        return Ok(vec![]);
+    }
+    let mut out = vec![next];
+    let mut last_id = next;
+
+    // Generation: one token at a time, reusing the KV cache.
+    for _ in 1..opts.max_new_tokens {
+        let input = Tensor::new(&[last_id], device)?.unsqueeze(0)?;
+        let (last_logits, new_kv) = model.forward_cached(&input, Some(&kv_cache))?;
+        kv_cache = new_kv;
+        let last = last_logits.squeeze(0)?.to_dtype(DType::F32)?.to_vec1::<f32>()?;
+        let next = sample(&last, opts.temperature, opts.top_k, &mut rng);
+        if Some(next) == opts.stop_token {
+            break;
+        }
+        out.push(next);
+        last_id = next;
+    }
+    Ok(out)
+}
+
 pub fn sample(logits: &[f32], temperature: f64, top_k: usize, rng: &mut StdRng) -> u32 {
     if temperature <= 0.0 {
         return argmax(logits);
