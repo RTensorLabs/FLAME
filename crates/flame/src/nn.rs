@@ -61,11 +61,16 @@ impl Rope {
         Ok(Self { cos: emb.cos()?, sin: emb.sin()? })
     }
 
-    /// x: (B, H, T, Hd)
+    /// x: (B, H, T, Hd) — applies rotation for positions 0..T.
     pub fn apply(&self, x: &Tensor) -> Result<Tensor> {
+        self.apply_at(x, 0)
+    }
+
+    /// x: (B, H, T, Hd) — applies rotation for positions offset..offset+T.
+    pub fn apply_at(&self, x: &Tensor, offset: usize) -> Result<Tensor> {
         let (_, _, t, hd) = x.dims4()?;
-        let cos = self.cos.narrow(0, 0, t)?;
-        let sin = self.sin.narrow(0, 0, t)?;
+        let cos = self.cos.narrow(0, offset, t)?;
+        let sin = self.sin.narrow(0, offset, t)?;
         let x1 = x.narrow(D::Minus1, 0, hd / 2)?;
         let x2 = x.narrow(D::Minus1, hd / 2, hd / 2)?;
         let rotated = Tensor::cat(&[&x2.neg()?, &x1], D::Minus1)?;
@@ -120,6 +125,42 @@ impl CausalSelfAttention {
         let y = probs.matmul(&v)?; // (B, H, T, Hd)
         let y = y.transpose(1, 2)?.contiguous()?.reshape((b, t, d))?;
         self.o_proj.forward(&y)
+    }
+
+    /// Cached forward for inference: x is (B, 1, D) for a single new token.
+    /// past_kv holds the K and V tensors from all previous steps, each (B, H, T_past, Hd).
+    /// Returns the attention output and the updated (K, V) cache including the new token.
+    pub fn forward_cached(
+        &self,
+        x: &Tensor,
+        rope: &Rope,
+        past_kv: Option<&(Tensor, Tensor)>,
+        pos_offset: usize,
+    ) -> Result<(Tensor, (Tensor, Tensor))> {
+        let (b, t, d) = x.dims3()?;
+        let split = |p: &Linear| -> Result<Tensor> {
+            p.forward(x)?.reshape((b, t, self.n_heads, self.head_dim))?.transpose(1, 2)?.contiguous()
+        };
+        let q = rope.apply_at(&split(&self.q_proj)?, pos_offset)?;
+        let new_k = rope.apply_at(&split(&self.k_proj)?, pos_offset)?;
+        let new_v = split(&self.v_proj)?;
+
+        let (k, v) = match past_kv {
+            Some((pk, pv)) => (Tensor::cat(&[pk, &new_k], 2)?, Tensor::cat(&[pv, &new_v], 2)?),
+            None => (new_k, new_v),
+        };
+
+        let scale = 1.0 / (self.head_dim as f64).sqrt();
+        let scores = (q.matmul(&k.t()?.contiguous()?)? * scale)?;
+        // Causal mask only needed during prefill (t > 1); single-token generation attends to all past freely.
+        let scores = if t > 1 {
+            scores.broadcast_add(&causal_mask(t, x.device())?)?
+        } else {
+            scores
+        };
+        let probs = candle_nn::ops::softmax(&scores, D::Minus1)?;
+        let y = probs.matmul(&v)?.transpose(1, 2)?.contiguous()?.reshape((b, t, d))?;
+        Ok((self.o_proj.forward(&y)?, (k, v)))
     }
 
     pub fn n_params(d_model: usize) -> usize {
@@ -183,6 +224,19 @@ impl Block {
     pub fn forward(&self, x: &Tensor, rope: &Rope, mask: &Tensor) -> Result<Tensor> {
         let x = (x + self.attn.forward(&self.attn_norm.forward(x)?, rope, mask)?)?;
         &x + self.mlp.forward(&self.mlp_norm.forward(&x)?)?
+    }
+
+    pub fn forward_cached(
+        &self,
+        x: &Tensor,
+        rope: &Rope,
+        past_kv: Option<&(Tensor, Tensor)>,
+        pos_offset: usize,
+    ) -> Result<(Tensor, (Tensor, Tensor))> {
+        let (attn_out, kv) = self.attn.forward_cached(&self.attn_norm.forward(x)?, rope, past_kv, pos_offset)?;
+        let x = (x + attn_out)?;
+        let x = (&x + self.mlp.forward(&self.mlp_norm.forward(&x)?)?)?;
+        Ok((x, kv))
     }
 
     pub fn n_params(d_model: usize, mlp_hidden: usize) -> usize {

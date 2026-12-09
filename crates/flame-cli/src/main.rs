@@ -6,7 +6,7 @@ use clap::{Parser, Subcommand};
 use flame::checkpoint;
 use flame::config::{save_toml, RunConfig};
 use flame::data::MixedDataset;
-use flame::generate::{generate, SampleOptions};
+use flame::generate::{generate, generate_cached, SampleOptions};
 use flame::model::{LanguageModel, Transformer};
 use flame::tokenizer::{BpeTokenizer, Tokenizer};
 use flame::trainer::{format_eta, TrainOptions, TrainOutcome, Trainer};
@@ -209,13 +209,13 @@ fn main() -> Result<()> {
             let device = flame::select_device(cpu)?;
             let (cfg, tok, model, _vm) = load_run(&run, &device, !latest)?;
             let _ = cfg;
-            let ids = generate(
-                &model,
-                &tok.encode(&prompt),
-                &SampleOptions { max_new_tokens: max_tokens, temperature, top_k, seed, stop_token: Some(tok.eos_id()) },
-                &device,
-            )?;
+            let prompt_ids = tok.encode(&prompt);
+            let opts = SampleOptions { max_new_tokens: max_tokens, temperature, top_k, seed, stop_token: Some(tok.eos_id()) };
+            let t0 = std::time::Instant::now();
+            let ids = generate_cached(&model, &prompt_ids, &opts, &device)?;
+            let elapsed = t0.elapsed().as_secs_f64();
             println!("{prompt}{}", tok.decode(&ids));
+            eprintln!("[flame] {} tokens in {elapsed:.2}s = {:.1} tok/s (KV cache)", ids.len(), ids.len() as f64 / elapsed);
         }
         Cmd::Eval { run, batches, latest, cpu } => {
             let device = flame::select_device(cpu)?;

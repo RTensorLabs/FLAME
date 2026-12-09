@@ -19,6 +19,13 @@ import torch.nn.functional as F
 from safetensors.torch import load_file, save_file
 from torch_backend import Model, optimizer
 
+try:
+    import mlflow
+    import dagshub_setup as _dh
+    _MLFLOW = True
+except ImportError:
+    _MLFLOW = False
+
 
 class Batches:
     def __init__(self, config, cfg):
@@ -125,6 +132,24 @@ def train(config, run, steps=None, max_minutes=None):
     load_optimizer(opt, model, latest / "optim.safetensors", state["step"])
     source = Batches(config, tc)
     validation = source.val(tc.get("eval_batches", 20))
+
+    if _MLFLOW and _dh.setup():
+        mlflow.start_run(run_name=run.name)
+        mlflow.log_params({
+            "d_model":           cfg["model"]["d_model"],
+            "n_layers":          cfg["model"]["n_layers"],
+            "n_heads":           cfg["model"]["n_heads"],
+            "max_seq_len":       cfg["model"]["max_seq_len"],
+            "lr":                tc["lr"],
+            "min_lr":            tc.get("min_lr", 0),
+            "warmup_steps":      tc.get("warmup_steps", 0),
+            "max_steps":         tc["max_steps"],
+            "batch_size":        tc["micro_batch_size"],
+            "grad_accum_steps":  tc.get("grad_accum_steps", 1),
+            "seq_len":           tc["seq_len"],
+            "run_name":          run.name,
+        })
+
     interrupted = []
     signal.signal(signal.SIGTERM, lambda *_: interrupted.append("shutdown signal"))
     signal.signal(signal.SIGINT, lambda *_: interrupted.append("Ctrl+C"))
@@ -182,6 +207,14 @@ def train(config, run, steps=None, max_minutes=None):
                     "loss": loss_value, "lr": lr, "grad_norm": norm.item(), "tok_per_sec": tok_s,
                     "train_hours": state["train_seconds"] / 3600, "backend": "pytorch-bf16-sdpa"}) + "\n")
                 metrics.flush()
+                if _MLFLOW and mlflow.active_run():
+                    mlflow.log_metrics({
+                        "train_loss": loss_value,
+                        "lr":         lr,
+                        "grad_norm":  norm.item(),
+                        "tok_per_sec": tok_s,
+                        "tokens_seen": state["tokens_seen"],
+                    }, step=state["step"])
                 if state["step"] % tc.get("eval_every", 200) == 0 or state["step"] == tc["max_steps"]:
                     val = evaluate(model, validation)
                     if not math.isfinite(val):
@@ -192,6 +225,11 @@ def train(config, run, steps=None, max_minutes=None):
                     metrics.write(json.dumps({"step": state["step"], "tokens": state["tokens_seen"], "val_loss": val}) + "\n")
                     metrics.flush()
                     print(f"[torch] eval @ {state['step']} | val_loss {val:.4f} | perplexity {math.exp(val):.2f}", flush=True)
+                    if _MLFLOW and mlflow.active_run():
+                        mlflow.log_metrics({
+                            "val_loss":   val,
+                            "perplexity": math.exp(val),
+                        }, step=state["step"])
                 if time.monotonic() - last_save >= tc.get("checkpoint_every_minutes", 5) * 60:
                     save(run, model, opt, state)
                     last_save = time.monotonic()
@@ -201,6 +239,8 @@ def train(config, run, steps=None, max_minutes=None):
             print(f"[torch] stopped at step {state['step']}: {reason}; checkpoint saved", flush=True)
         finally:
             source.close()
+            if _MLFLOW and mlflow.active_run():
+                mlflow.end_run()
 
 
 if __name__ == "__main__":

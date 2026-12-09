@@ -1,0 +1,399 @@
+{
+  "run": "runs/lintless-finetune",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "max_tokens": 120,
+  "temperature": 0.5,
+  "summary": {
+    "fix": {
+      "tasks": 8,
+      "samples": 40,
+      "passed": 3,
+      "rate": 0.075,
+      "any@5": 0.25
+    }
+  },
+  "tasks": [
+    {
+      "id": "use_after_move",
+      "kind": "fix",
+      "prompt": "error[E0382]: borrow of moved value: `s`\n --> src/main.rs:4:20\n  |\n2 |     let s = String::from(\"hello\");\n  |         - move occurs because `s` has type `String`, which does not implement the `Copy` trait\n3 |     let t = s;\n  |             - value moved here\n4 |     println!(\"{}\", s);\n  |                    ^ value borrowed here after move\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " use `clone` to clone the value\n  |\n2 | pub fn clone_from(&mut self) -> &Self {\n  |                 +++\n",
+          "judged": " use `clone` to clone the value\n  |\n2 | pub fn clone_from(&mut self) -> &Self {\n  |                 +++",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 1
+        },
+        {
+          "output": " remove the lifetime\n  |\n4 |     let s = String::from(\"hello\");\n  |         ++++++++++\n",
+          "judged": " remove the lifetime\n  |\n4 |     let s = String::from(\"hello\");\n  |         ++++++++++",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 2
+        },
+        {
+          "output": " remove the lifetime\n  |\n4 -     let s = String::from(\"hello\");\n  |         +++\n",
+          "judged": " remove the lifetime\n  |\n4 -     let s = String::from(\"hello\");\n  |         +++",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 3
+        },
+        {
+          "output": " remove the lifetime\n  |\n4 -     let s = String::from(\"Hello\");\n  |         +++\n",
+          "judged": " remove the lifetime\n  |\n4 -     let s = String::from(\"Hello\");\n  |         +++",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 4
+        },
+        {
+          "output": " remove the lifetime\n  |\n4 -     let s = String::from(\"hello\");\n  |         +++\n",
+          "judged": " remove the lifetime\n  |\n4 -     let s = String::from(\"hello\");\n  |         +++",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "assign_immutable",
+      "kind": "fix",
+      "prompt": "error[E0384]: cannot assign twice to immutable variable `x`\n --> src/main.rs:3:5\n  |\n2 |     let x = 5;\n  |         - first assignment to `x`\n3 |     x = 6;\n  |     ^^^^^ cannot assign twice to immutable variable\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " use mutable reference\n  |\n2 to change the argument to constrains. Default is `false` if you meant to change the argument\n  |\n2 to change the argument to constrains. Default is `false` if you meant to change the argument\n  |\n2 to change the argument to constrains. Default is `false` if you meant to change the argument\n  |\n2 to change the argument to constrains. Default is `false` if you meant to change the argument\n  |\n2 to change the argument to constrains. Default is `false",
+          "judged": " use mutable reference\n  |\n2 to change the argument to constrains. Default is `false` if you meant to change the argument\n  |",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 1
+        },
+        {
+          "output": " consider changing this to be mutable\n3  | pub(crate) fn decrementing_ranges(&mut self)\n  |\n5   + use std::mem;\n  |\n6   = 256 + (1 << 8) + (2 << 8);\n  |\n",
+          "judged": " consider changing this to be mutable\n3  | pub(crate) fn decrementing_ranges(&mut self)\n  |\n5   + use std::mem;",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 2
+        },
+        {
+          "output": " consider changing this to be mutable\n  |\n2 |     pub(crate) fn into_resettable(self) -> Resettable<&[S]> {\n  |                        +++\n",
+          "judged": " consider changing this to be mutable\n  |\n2 |     pub(crate) fn into_resettable(self) -> Resettable<&[S]> {\n  |                        +++",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 3
+        },
+        {
+          "output": " consider changing this to be mutable\n3  | pub (crate) fn assign_compile(&self, yes: bool) -> &mut Self {\n  |\n",
+          "judged": " consider changing this to be mutable\n3  | pub (crate) fn assign_compile(&self, yes: bool) -> &mut Self {\n  |",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 4
+        },
+        {
+          "output": " consider changing this to be mutable\n  |\n5  | pub(crate) fn assert_app(state: &mut State) {\n  -     let _ = state;\n  -     let _ = state;\n  -     let _ = state;\n  -     let _ = state;\n  -     let _ = state;\n  -     let _ = state;\n  -     let _ = state;\n  -     let _ = state;\n  -     let _ = state;\n  -     let _ = state;\n  -     let _ = state;\n  -     let",
+          "judged": " consider changing this to be mutable\n  |\n5  | pub(crate) fn assert_app(state: &mut State) {\n  -     let _ = state;",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "typo_variable",
+      "kind": "fix",
+      "prompt": "error[E0425]: cannot find value `cont` in this scope\n --> src/main.rs:3:20\n  |\n3 |     println!(\"{}\", cont);\n  |                    ^^^^\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " the type in the trait is not implemented for `cont`\n   |\n3 |     for<'a> Cont: 'b + 'application_like_lines::Content<'a, 'b> + 'application_like_lines::Content<'a, 'b>)\n   |                            ++++++++++++++++\n",
+          "judged": " the type in the trait is not implemented for `cont`\n   |\n3 |     for<'a> Cont: 'b + 'application_like_lines::Content<'a, 'b> + 'application_like_lines::Content<'a, 'b>)\n   |                            ++++++++++++++++",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 1
+        },
+        {
+          "output": " consider importing one of these variables\n  |\n5   + use std::boxed::Box;\n  = note: `boxed::Box` is not declared as mutable, as it is behind a `&` reference\n  |\nhelp: consider importing one of these variables\n  |\n5  + use std::boxed::Box;\n  = note: the trait bound `Box<dyn std::boxed::Box<_>>` is not declared as mutable\n  |\nhelp: consider importing one of these variables\n  |\n4  + use std::boxed",
+          "judged": " consider importing one of these variables\n  |\n5   + use std::boxed::Box;\n  = note: `boxed::Box` is not declared as mutable, as it is behind a `&` reference",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 2
+        },
+        {
+          "output": " consider importing one of these structs\n   = \"path_config\" ;\n = \"from . import engine [] {\n   = true ;\n.\n.use_\";\n = \"from . import engine [] {\n.\n. use_\";\n.\";\n\".\";\n\"\n...\n= \"\n```\n\nAnother simple use case is when the `use` is in scope: you might have meant to use\n`use` to import `use` and `use` items, but this is uncommon unless you're returning a",
+          "judged": " consider importing one of these structs\n   = \"path_config\" ;\n = \"from . import engine [] {\n   = true ;",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 3
+        },
+        {
+          "output": " consider changing this to be mutable\n  |\n3  | pub(crate) fn add_unwrap(&mut self, other: &mut Content) {\n  |                             +++\n",
+          "judged": " consider changing this to be mutable\n  |\n3  | pub(crate) fn add_unwrap(&mut self, other: &mut Content) {\n  |                             +++",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 4
+        },
+        {
+          "output": " consider importing one of these structs\n  |\n4   + use core::fmt;\n   |\n5   + use core::fmt;\n   |\n6   = \"2\"\n  |\n6   = \"3\"\n7   = \"4\"\n8  |\n9   = \"2\"\n9  |\n9   = \"3\"\n9  |\n9   = \"4\"\n9  |\n9   = \"5\"\n9  |\n9   = \"6\"\n9  |\n9   = \"6",
+          "judged": " consider importing one of these structs\n  |\n4   + use core::fmt;\n   |",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "push_immutable_vec",
+      "kind": "fix",
+      "prompt": "error[E0596]: cannot borrow `v` as mutable, as it is not declared as mutable\n --> src/main.rs:3:5\n  |\n3 |     v.push(1);\n  |     ^ cannot borrow as mutable\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " consider changing this to be mutable\n  |\n5  |     let mut v = Vec::with_capacity(additional);\n  |         +++\n",
+          "judged": " consider changing this to be mutable\n  |\n5  |     let mut v = Vec::with_capacity(additional);\n  |         +++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut v",
+          "seed": 1
+        },
+        {
+          "output": " consider changing this to be mutable\n  |\n5  | pub (crate) fn push(&mut self, v2: Option<i32>) {\n  |                  +++\n",
+          "judged": " consider changing this to be mutable\n  |\n5  | pub (crate) fn push(&mut self, v2: Option<i32>) {\n  |                  +++",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 2
+        },
+        {
+          "output": " consider changing this to be mutable\n  |\n11 | pub fn push(&mut self, v: Vec<i32>) {\n  |                  ~~~~~~~~~\n",
+          "judged": " consider changing this to be mutable\n  |\n11 | pub fn push(&mut self, v: Vec<i32>) {\n  |                  ~~~~~~~~~",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 3
+        },
+        {
+          "output": " consider changing this to be mutable\n  |\n5  | pub(crate) fn push(&mut self, v: usize) {\n  |                   ~~~~~~~~~\n",
+          "judged": " consider changing this to be mutable\n  |\n5  | pub(crate) fn push(&mut self, v: usize) {\n  |                   ~~~~~~~~~",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 4
+        },
+        {
+          "output": " consider changing this to be mutable\n  |\n3  | pub (crate) fn push(&mut self, v: Vec<i32>) {\n  |               ~~~~~~~~~\n",
+          "judged": " consider changing this to be mutable\n  |\n3  | pub (crate) fn push(&mut self, v: Vec<i32>) {\n  |               ~~~~~~~~~",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "missing_import",
+      "kind": "fix",
+      "prompt": "error[E0433]: cannot find type `HashMap` in this scope\n --> src/main.rs:2:17\n  |\n2 |     let mut m = HashMap::new();\n  |                 ^^^^^^^ use of undeclared type `HashMap`\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " consider importing one of the available lifetimes here\n  |\n2 | pub fn create_entries(m: &HashMap<String, String>) -> HashMap<String, String> {\n  |                   +++\n",
+          "judged": " consider importing one of the available lifetimes here\n  |\n2 | pub fn create_entries(m: &HashMap<String, String>) -> HashMap<String, String> {\n  |                   +++",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 1
+        },
+        {
+          "output": " consider importing one of these macros\n  |\n1   + use std::collections::hash_map::Entry;\n   you can find a package in this module\n2 |     +\n3 |     hash: HashSet<usize> + use<'a> + use hash::Debug;\n  |\nhelp: consider importing one of these macros\n  = help: consider importing one of these macros\n",
+          "judged": " consider importing one of these macros\n  |\n1   + use std::collections::hash_map::Entry;\n   you can find a package in this module",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 2
+        },
+        {
+          "output": " consider importing one of these structs\n  |\n1   + use std::collections::HashMap;\n  |\n2   + use std::collections::HashMap;\n  |\nhelp: consider importing one of these structs\n  = help: consider importing one of these structs, or using one of the following:\n+\n\nerror: unexpected token: `...`\n  --> src/lib.rs:23:4\n   |\n23 |    ...\n   |    ^^^\n   |\nhelp: use `..` for an exclusive range\n   |\n23",
+          "judged": " consider importing one of these structs\n  |\n1   + use std::collections::HashMap;\n  |",
+          "passed": true,
+          "stage": "pass",
+          "detail": "use std::collections::HashMap",
+          "seed": 3
+        },
+        {
+          "output": " consider importing one of the available lifetimes here\n  |\n1 | pub fn idx(self: &mut HashMap<K, V>) -> Option<usize> {\n  |             +++\nhelp: consider importing one of the available lifetimes here\n  |\n1 | pub fn idx(self: &mut HashMap<K, V>) -> Option<usize> {\n  |            +\n",
+          "judged": " consider importing one of the available lifetimes here\n  |\n1 | pub fn idx(self: &mut HashMap<K, V>) -> Option<usize> {\n  |             +++",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 4
+        },
+        {
+          "output": " consider importing one of these structs\n  |\n1   + use std::collections::HashMap;\n  |\n2   + use std::collections::HashMap;\n  |\nhelp: consider importing one of these structs\n  |\n1   + use std::collections::HashMap;\n  |\n1   + use std::collections::HashMap;\n  |\n",
+          "judged": " consider importing one of these structs\n  |\n1   + use std::collections::HashMap;\n  |",
+          "passed": true,
+          "stage": "pass",
+          "detail": "use std::collections::HashMap",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "trailing_semicolon",
+      "kind": "fix",
+      "prompt": "error[E0308]: mismatched types\n --> src/main.rs:1:14\n  |\n1 | fn five() -> i32 {\n  |    ----      ^^^ expected `i32`, found `()`\n  |    |\n  |    implicitly returns `()` as its body has no tail or `return` expression\n2 |     5;\n  |      - help:",
+      "samples": [
+        {
+          "output": " add `return` to an `Option::<T>` value of type `()`\n   |\nhelp: you could `clone` the value\n  |\n1 | fn five() -> i32 {\n  |   ~~~~~~~~\n",
+          "judged": " add `return` to an `Option::<T>` value of type `()`\n   |\nhelp: you could `clone` the value\n  |",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 1
+        },
+        {
+          "output": " remove the unnecessary generics\n   |\nhelp: remove the unnecessary generics\n   |\n1 | fn five() -> i32 {\n   |\n1 |     let _ = &mut 1;\n   |\n",
+          "judged": " remove the unnecessary generics\n   |\nhelp: remove the unnecessary generics\n   |",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 2
+        },
+        {
+          "output": " remove the unnecessary generics\n   |\nhelp: considerPLATFORM `val` set\n  |\n38 | impl<T> SmallIndex for SmallInt<T>\n  |       +++\n",
+          "judged": " remove the unnecessary generics\n   |\nhelp: considerPLATFORM `val` set\n  |",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 3
+        },
+        {
+          "output": " remove the unnecessary generics\n  |\nhelp: remove the unnecessary generics\n  |\n1 | fn five() -> i32 {\n  |\n1 |     let _ = &mut 1;\n  |\n",
+          "judged": " remove the unnecessary generics\n  |\nhelp: remove the unnecessary generics\n  |",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 4
+        },
+        {
+          "output": " remove the unnecessary generics\n   |\nhelp: or `async` to remove the body\n   |\n1 | fn five() -> i32 {\n  |\n1 |     let mut r = 0;\n   |                         +\n",
+          "judged": " remove the unnecessary generics\n   |\nhelp: or `async` to remove the body\n   |",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "mutable_reference",
+      "kind": "fix",
+      "prompt": "error[E0596]: cannot borrow `*v` as mutable, as it is behind a `&` reference\n --> src/main.rs:2:5\n  |\n2 |     v.push(1);\n  |     ^ `v` is a `&` reference, so it cannot be borrowed as mutable\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " consider changing this to be a mutable reference\n  |\n4 | pub (crate) fn push(&mut self, v: usize) {\n  |                 ~~~~~~~~~\n",
+          "judged": " consider changing this to be a mutable reference\n  |\n4 | pub (crate) fn push(&mut self, v: usize) {\n  |                 ~~~~~~~~~",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 1
+        },
+        {
+          "output": " consider changing this to be a mutable reference\n  |\n4 | pub (crate) fn push(&mut self, v: usize) {\n  |             ~~~~~~~~~\n",
+          "judged": " consider changing this to be a mutable reference\n  |\n4 | pub (crate) fn push(&mut self, v: usize) {\n  |             ~~~~~~~~~",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 2
+        },
+        {
+          "output": " consider changing this to be a mutable reference\n   |\n82 | fn push(&mut self, v: T) {\n   |               ~~~~~~~~~\n",
+          "judged": " consider changing this to be a mutable reference\n   |\n82 | fn push(&mut self, v: T) {\n   |               ~~~~~~~~~",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 3
+        },
+        {
+          "output": " consider changing this to be a mutable reference\n  |\n7  | pub fn push(&mut self, v: &Value) {\n  |                      ~~~~~~~~~\n",
+          "judged": " consider changing this to be a mutable reference\n  |\n7  | pub fn push(&mut self, v: &Value) {\n  |                      ~~~~~~~~~",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 4
+        },
+        {
+          "output": " consider changing this to be a mutable reference\n   |\n13 | pub (crate) fn insert(&mut self, v: V) -> usize {\n  |                  ~~~~~~~~~\n",
+          "judged": " consider changing this to be a mutable reference\n   |\n13 | pub (crate) fn insert(&mut self, v: V) -> usize {\n  |                  ~~~~~~~~~",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "str_to_int",
+      "kind": "fix",
+      "prompt": "error[E0308]: mismatched types\n --> src/main.rs:2:18\n  |\n2 |     let x: i32 = \"5\";\n  |            ---   ^^^ expected `i32`, found `&str`\n  |            |\n  |            expected due to this\nhelp:",
+      "samples": [
+        {
+          "output": " consider introducing a named lifetime parameter\n  |\n2 | pub fn let_else(mut x: i32) -> &mut String {\n  |                 +++\n",
+          "judged": " consider introducing a named lifetime parameter\n  |\n2 | pub fn let_else(mut x: i32) -> &mut String {\n  |                 +++",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 1
+        },
+        {
+          "output": " consider borrowing here\n   |\n2 |     let x: &i32 = &mut_string;\n   |             ^^^^^^^^^^^^^^^^^ expected `i32`, found `&str`\n   |\nhelp: consider borrowing here\n   |\n2 |     let x: &i32 = &mut_string;\n   |               +\n",
+          "judged": " consider borrowing here\n   |\n2 |     let x: &i32 = &mut_string;\n   |             ^^^^^^^^^^^^^^^^^ expected `i32`, found `&str`",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 2
+        },
+        {
+          "output": " consider borrowing here\n   |\n2 |     let x: &i32 = &self;\n  |         ^^^^\nhelp: you can `clone` the value and call it, but this might not be your desired behavior\n   |\n2 | fn clone(&self) -> Box<dyn Any> {\n  |               ~~~~~~\n",
+          "judged": " consider borrowing here\n   |\n2 |     let x: &i32 = &self;\n  |         ^^^^",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 3
+        },
+        {
+          "output": " consider wrapping the function `to_tokens` in the type of `self`.\n  |\n2 |     let x: i32 = \"4\";\n  |               +++\n",
+          "judged": " consider wrapping the function `to_tokens` in the type of `self`.\n  |\n2 |     let x: i32 = \"4\";\n  |               +++",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 4
+        },
+        {
+          "output": " consider borrowing here\n   |\n2 |     let x: &i32 = &self;\n  |         +\nhelp: consider wrapping the value in the method\n   |\n2 |     let x: &i32 = &self;\n  |         +\n",
+          "judged": " consider borrowing here\n   |\n2 |     let x: &i32 = &self;\n  |         +",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 5
+        }
+      ]
+    }
+  ]
+}
