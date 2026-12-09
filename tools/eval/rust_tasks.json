@@ -1,91 +1,1501 @@
 {
   "about": "Task set for tools/task_eval.py. complete: prompt ends with the function's opening brace; test is a main() with asserts. fix: source must fail with the given error code; accept lists substrings that count as the correct fix in the model's help text.",
   "tasks": [
-    {"id": "add", "kind": "complete",
-     "prompt": "/// Returns the sum of `a` and `b`.\nfn add(a: i32, b: i32) -> i32 {",
-     "test": "fn main() { assert_eq!(add(2, 3), 5); assert_eq!(add(-4, 4), 0); }"},
-    {"id": "is_even", "kind": "complete",
-     "prompt": "/// Returns true if `n` is even.\nfn is_even(n: u32) -> bool {",
-     "test": "fn main() { assert!(is_even(4)); assert!(!is_even(7)); assert!(is_even(0)); }"},
-    {"id": "max_of", "kind": "complete",
-     "prompt": "/// Returns the larger of `a` and `b`.\nfn max_of(a: i32, b: i32) -> i32 {",
-     "test": "fn main() { assert_eq!(max_of(3, 9), 9); assert_eq!(max_of(-1, -5), -1); }"},
-    {"id": "square", "kind": "complete",
-     "prompt": "/// Returns `x` multiplied by itself.\nfn square(x: i64) -> i64 {",
-     "test": "fn main() { assert_eq!(square(7), 49); assert_eq!(square(-3), 9); }"},
-    {"id": "factorial", "kind": "complete",
-     "prompt": "/// Returns n! (the factorial of `n`).\nfn factorial(n: u64) -> u64 {",
-     "test": "fn main() { assert_eq!(factorial(0), 1); assert_eq!(factorial(5), 120); }"},
-    {"id": "fibonacci", "kind": "complete",
-     "prompt": "/// Returns the `n`-th Fibonacci number (fib(0) = 0, fib(1) = 1).\nfn fibonacci(n: u32) -> u64 {",
-     "test": "fn main() { assert_eq!(fibonacci(0), 0); assert_eq!(fibonacci(1), 1); assert_eq!(fibonacci(10), 55); }"},
-    {"id": "sum_slice", "kind": "complete",
-     "prompt": "/// Returns the sum of all numbers in `v`.\nfn sum_slice(v: &[i32]) -> i32 {",
-     "test": "fn main() { assert_eq!(sum_slice(&[1, 2, 3]), 6); assert_eq!(sum_slice(&[]), 0); }"},
-    {"id": "contains_zero", "kind": "complete",
-     "prompt": "/// Returns true if `v` contains the number 0.\nfn contains_zero(v: &[i32]) -> bool {",
-     "test": "fn main() { assert!(contains_zero(&[3, 0, 1])); assert!(!contains_zero(&[1, 2])); }"},
-    {"id": "count_chars", "kind": "complete",
-     "prompt": "/// Returns the number of characters in `s`.\nfn count_chars(s: &str) -> usize {",
-     "test": "fn main() { assert_eq!(count_chars(\"hello\"), 5); assert_eq!(count_chars(\"\"), 0); }"},
-    {"id": "reverse_string", "kind": "complete",
-     "prompt": "/// Returns `s` with its characters in reverse order.\nfn reverse_string(s: &str) -> String {",
-     "test": "fn main() { assert_eq!(reverse_string(\"abc\"), \"cba\"); assert_eq!(reverse_string(\"\"), \"\"); }"},
-    {"id": "first_word", "kind": "complete",
-     "prompt": "/// Returns the first word of `s` (everything before the first space).\nfn first_word(s: &str) -> &str {",
-     "test": "fn main() { assert_eq!(first_word(\"hello world\"), \"hello\"); assert_eq!(first_word(\"rust\"), \"rust\"); }"},
-    {"id": "abs_value", "kind": "complete",
-     "prompt": "/// Returns the absolute value of `x`.\nfn abs_value(x: i32) -> i32 {",
-     "test": "fn main() { assert_eq!(abs_value(-8), 8); assert_eq!(abs_value(3), 3); }"},
-
-    {"id": "use_after_move", "kind": "fix", "code": "E0382",
-     "source": "fn main() {\n    let s = String::from(\"hello\");\n    let t = s;\n    println!(\"{}\", s);\n}\n",
-     "accept": [".clone()", "= &s", "cloning"]},
-    {"id": "assign_immutable", "kind": "fix", "code": "E0384",
-     "source": "fn main() {\n    let x = 5;\n    x = 6;\n    println!(\"{}\", x);\n}\n",
-     "accept": ["let mut x"]},
-    {"id": "typo_variable", "kind": "fix", "code": "E0425",
-     "source": "fn main() {\n    let count = 1;\n    println!(\"{}\", cont);\n}\n",
-     "accept": ["count"]},
-    {"id": "push_immutable_vec", "kind": "fix", "code": "E0596",
-     "source": "fn main() {\n    let v = Vec::new();\n    v.push(1);\n    println!(\"{:?}\", v);\n}\n",
-     "accept": ["let mut v"]},
-    {"id": "missing_import", "kind": "fix", "code": "E0433",
-     "source": "fn main() {\n    let mut m = HashMap::new();\n    m.insert(1, 2);\n}\n",
-     "accept": ["use std::collections::HashMap"]},
-    {"id": "trailing_semicolon", "kind": "fix", "code": "E0308",
-     "source": "fn five() -> i32 {\n    5;\n}\n\nfn main() {\n    println!(\"{}\", five());\n}\n",
-     "accept": ["remove this semicolon", "remove the semicolon"]},
-    {"id": "mutable_reference", "kind": "fix", "code": "E0596",
-     "source": "fn add_one(v: &Vec<i32>) {\n    v.push(1);\n}\n\nfn main() {\n    let mut v = vec![];\n    add_one(&mut v);\n}\n",
-     "accept": ["&mut Vec"]},
-    {"id": "str_to_int", "kind": "fix", "code": "E0308",
-     "source": "fn main() {\n    let x: i32 = \"5\";\n    println!(\"{}\", x);\n}\n",
-     "accept": ["= 5;", ".parse", "x: &str"]},
-
-    {"id": "use_after_move_fn", "kind": "fix", "code": "E0382",
-     "source": "fn take(_s: String) {}\nfn main() {\n    let name = String::from(\"Alice\");\n    take(name);\n    println!(\"{}\", name);\n}\n",
-     "accept": [".clone()", "= &name", "cloning"]},
-    {"id": "assign_immutable_str", "kind": "fix", "code": "E0384",
-     "source": "fn main() {\n    let msg = String::from(\"hello\");\n    msg = String::from(\"world\");\n    println!(\"{}\", msg);\n}\n",
-     "accept": ["let mut msg"]},
-    {"id": "typo_variable_result", "kind": "fix", "code": "E0425",
-     "source": "fn main() {\n    let result = 42;\n    println!(\"{}\", rsult);\n}\n",
-     "accept": ["result"]},
-    {"id": "push_immutable_vec_items", "kind": "fix", "code": "E0596",
-     "source": "fn main() {\n    let items: Vec<String> = Vec::new();\n    items.push(String::from(\"hello\"));\n    println!(\"{:?}\", items);\n}\n",
-     "accept": ["let mut items"]},
-    {"id": "missing_import_hashset", "kind": "fix", "code": "E0433",
-     "source": "fn main() {\n    let mut s = HashSet::new();\n    s.insert(1);\n}\n",
-     "accept": ["use std::collections::HashSet"]},
-    {"id": "trailing_semicolon_bool", "kind": "fix", "code": "E0308",
-     "source": "fn is_ok() -> bool {\n    true;\n}\nfn main() {\n    println!(\"{}\", is_ok());\n}\n",
-     "accept": ["remove this semicolon", "remove the semicolon"]},
-    {"id": "mutable_reference_strings", "kind": "fix", "code": "E0596",
-     "source": "fn add_name(names: &Vec<String>) {\n    names.push(String::from(\"Alice\"));\n}\nfn main() {\n    let mut names = vec![];\n    add_name(&mut names);\n}\n",
-     "accept": ["&mut Vec"]},
-    {"id": "wrong_int_type", "kind": "fix", "code": "E0308",
-     "source": "fn main() {\n    let n: i32 = 5i64;\n    println!(\"{}\", n);\n}\n",
-     "accept": ["5i32", "as i32", "i32"]}
+    {
+      "id": "add",
+      "kind": "complete",
+      "prompt": "/// Returns the sum of `a` and `b`.\nfn add(a: i32, b: i32) -> i32 {",
+      "test": "fn main() { assert_eq!(add(2, 3), 5); assert_eq!(add(-4, 4), 0); }"
+    },
+    {
+      "id": "is_even",
+      "kind": "complete",
+      "prompt": "/// Returns true if `n` is even.\nfn is_even(n: u32) -> bool {",
+      "test": "fn main() { assert!(is_even(4)); assert!(!is_even(7)); assert!(is_even(0)); }"
+    },
+    {
+      "id": "max_of",
+      "kind": "complete",
+      "prompt": "/// Returns the larger of `a` and `b`.\nfn max_of(a: i32, b: i32) -> i32 {",
+      "test": "fn main() { assert_eq!(max_of(3, 9), 9); assert_eq!(max_of(-1, -5), -1); }"
+    },
+    {
+      "id": "square",
+      "kind": "complete",
+      "prompt": "/// Returns `x` multiplied by itself.\nfn square(x: i64) -> i64 {",
+      "test": "fn main() { assert_eq!(square(7), 49); assert_eq!(square(-3), 9); }"
+    },
+    {
+      "id": "factorial",
+      "kind": "complete",
+      "prompt": "/// Returns n! (the factorial of `n`).\nfn factorial(n: u64) -> u64 {",
+      "test": "fn main() { assert_eq!(factorial(0), 1); assert_eq!(factorial(5), 120); }"
+    },
+    {
+      "id": "fibonacci",
+      "kind": "complete",
+      "prompt": "/// Returns the `n`-th Fibonacci number (fib(0) = 0, fib(1) = 1).\nfn fibonacci(n: u32) -> u64 {",
+      "test": "fn main() { assert_eq!(fibonacci(0), 0); assert_eq!(fibonacci(1), 1); assert_eq!(fibonacci(10), 55); }"
+    },
+    {
+      "id": "sum_slice",
+      "kind": "complete",
+      "prompt": "/// Returns the sum of all numbers in `v`.\nfn sum_slice(v: &[i32]) -> i32 {",
+      "test": "fn main() { assert_eq!(sum_slice(&[1, 2, 3]), 6); assert_eq!(sum_slice(&[]), 0); }"
+    },
+    {
+      "id": "contains_zero",
+      "kind": "complete",
+      "prompt": "/// Returns true if `v` contains the number 0.\nfn contains_zero(v: &[i32]) -> bool {",
+      "test": "fn main() { assert!(contains_zero(&[3, 0, 1])); assert!(!contains_zero(&[1, 2])); }"
+    },
+    {
+      "id": "count_chars",
+      "kind": "complete",
+      "prompt": "/// Returns the number of characters in `s`.\nfn count_chars(s: &str) -> usize {",
+      "test": "fn main() { assert_eq!(count_chars(\"hello\"), 5); assert_eq!(count_chars(\"\"), 0); }"
+    },
+    {
+      "id": "reverse_string",
+      "kind": "complete",
+      "prompt": "/// Returns `s` with its characters in reverse order.\nfn reverse_string(s: &str) -> String {",
+      "test": "fn main() { assert_eq!(reverse_string(\"abc\"), \"cba\"); assert_eq!(reverse_string(\"\"), \"\"); }"
+    },
+    {
+      "id": "first_word",
+      "kind": "complete",
+      "prompt": "/// Returns the first word of `s` (everything before the first space).\nfn first_word(s: &str) -> &str {",
+      "test": "fn main() { assert_eq!(first_word(\"hello world\"), \"hello\"); assert_eq!(first_word(\"rust\"), \"rust\"); }"
+    },
+    {
+      "id": "abs_value",
+      "kind": "complete",
+      "prompt": "/// Returns the absolute value of `x`.\nfn abs_value(x: i32) -> i32 {",
+      "test": "fn main() { assert_eq!(abs_value(-8), 8); assert_eq!(abs_value(3), 3); }"
+    },
+    {
+      "id": "use_after_move",
+      "kind": "fix",
+      "code": "E0382",
+      "source": "fn main() {\n    let s = String::from(\"hello\");\n    let t = s;\n    println!(\"{}\", s);\n}\n",
+      "accept": [
+        ".clone()",
+        "= &s",
+        "cloning"
+      ]
+    },
+    {
+      "id": "assign_immutable",
+      "kind": "fix",
+      "code": "E0384",
+      "source": "fn main() {\n    let x = 5;\n    x = 6;\n    println!(\"{}\", x);\n}\n",
+      "accept": [
+        "let mut x"
+      ]
+    },
+    {
+      "id": "typo_variable",
+      "kind": "fix",
+      "code": "E0425",
+      "source": "fn main() {\n    let count = 1;\n    println!(\"{}\", cont);\n}\n",
+      "accept": [
+        "count"
+      ]
+    },
+    {
+      "id": "push_immutable_vec",
+      "kind": "fix",
+      "code": "E0596",
+      "source": "fn main() {\n    let v = Vec::new();\n    v.push(1);\n    println!(\"{:?}\", v);\n}\n",
+      "accept": [
+        "let mut v"
+      ]
+    },
+    {
+      "id": "missing_import",
+      "kind": "fix",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut m = HashMap::new();\n    m.insert(1, 2);\n}\n",
+      "accept": [
+        "use std::collections::HashMap"
+      ]
+    },
+    {
+      "id": "trailing_semicolon",
+      "kind": "fix",
+      "code": "E0308",
+      "source": "fn five() -> i32 {\n    5;\n}\n\nfn main() {\n    println!(\"{}\", five());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ]
+    },
+    {
+      "id": "mutable_reference",
+      "kind": "fix",
+      "code": "E0596",
+      "source": "fn add_one(v: &Vec<i32>) {\n    v.push(1);\n}\n\nfn main() {\n    let mut v = vec![];\n    add_one(&mut v);\n}\n",
+      "accept": [
+        "&mut Vec"
+      ]
+    },
+    {
+      "id": "str_to_int",
+      "kind": "fix",
+      "code": "E0308",
+      "source": "fn main() {\n    let x: i32 = \"5\";\n    println!(\"{}\", x);\n}\n",
+      "accept": [
+        "= 5;",
+        ".parse",
+        "x: &str"
+      ]
+    },
+    {
+      "id": "use_after_move_fn",
+      "kind": "fix",
+      "code": "E0382",
+      "source": "fn take(_s: String) {}\nfn main() {\n    let name = String::from(\"Alice\");\n    take(name);\n    println!(\"{}\", name);\n}\n",
+      "accept": [
+        ".clone()",
+        "= &name",
+        "cloning"
+      ]
+    },
+    {
+      "id": "assign_immutable_str",
+      "kind": "fix",
+      "code": "E0384",
+      "source": "fn main() {\n    let msg = String::from(\"hello\");\n    msg = String::from(\"world\");\n    println!(\"{}\", msg);\n}\n",
+      "accept": [
+        "let mut msg"
+      ]
+    },
+    {
+      "id": "typo_variable_result",
+      "kind": "fix",
+      "code": "E0425",
+      "source": "fn main() {\n    let result = 42;\n    println!(\"{}\", rsult);\n}\n",
+      "accept": [
+        "result"
+      ]
+    },
+    {
+      "id": "push_immutable_vec_items",
+      "kind": "fix",
+      "code": "E0596",
+      "source": "fn main() {\n    let items: Vec<String> = Vec::new();\n    items.push(String::from(\"hello\"));\n    println!(\"{:?}\", items);\n}\n",
+      "accept": [
+        "let mut items"
+      ]
+    },
+    {
+      "id": "missing_import_hashset",
+      "kind": "fix",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut s = HashSet::new();\n    s.insert(1);\n}\n",
+      "accept": [
+        "use std::collections::HashSet"
+      ]
+    },
+    {
+      "id": "trailing_semicolon_bool",
+      "kind": "fix",
+      "code": "E0308",
+      "source": "fn is_ok() -> bool {\n    true;\n}\nfn main() {\n    println!(\"{}\", is_ok());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ]
+    },
+    {
+      "id": "mutable_reference_strings",
+      "kind": "fix",
+      "code": "E0596",
+      "source": "fn add_name(names: &Vec<String>) {\n    names.push(String::from(\"Alice\"));\n}\nfn main() {\n    let mut names = vec![];\n    add_name(&mut names);\n}\n",
+      "accept": [
+        "&mut Vec"
+      ]
+    },
+    {
+      "id": "wrong_int_type",
+      "kind": "fix",
+      "code": "E0308",
+      "source": "fn main() {\n    let n: i32 = 5i64;\n    println!(\"{}\", n);\n}\n",
+      "accept": [
+        "5i32",
+        "as i32",
+        "i32"
+      ]
+    },
+    {
+      "id": "assign_immutable_loop",
+      "kind": "fix",
+      "code": "E0384",
+      "source": "fn main() {\n    let total = 0;\n    for i in 0..5 {\n        total += i;\n    }\n    println!(\"{}\", total);\n}\n",
+      "accept": [
+        "let mut total"
+      ]
+    },
+    {
+      "id": "use_after_move_twice",
+      "kind": "fix",
+      "code": "E0382",
+      "source": "fn consume(_s: String) {}\nfn main() {\n    let s = String::from(\"hello\");\n    consume(s);\n    consume(s);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ]
+    },
+    {
+      "id": "push_immutable_struct_field",
+      "kind": "fix",
+      "code": "E0596",
+      "source": "struct Bag {\n    items: Vec<i32>,\n}\nfn main() {\n    let b = Bag { items: vec![] };\n    b.items.push(1);\n}\n",
+      "accept": [
+        "mut b"
+      ]
+    },
+    {
+      "id": "missing_import_btreemap",
+      "kind": "fix",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut m = BTreeMap::new();\n    m.insert(\"a\", 1);\n}\n",
+      "accept": [
+        "use std::collections::BTreeMap"
+      ]
+    },
+    {
+      "id": "trailing_semicolon_string",
+      "kind": "fix",
+      "code": "E0308",
+      "source": "fn greeting() -> String {\n    String::from(\"hello\");\n}\nfn main() {\n    println!(\"{}\", greeting());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ]
+    },
+    {
+      "id": "mutable_reference_fill",
+      "kind": "fix",
+      "code": "E0596",
+      "source": "fn fill(data: &Vec<i32>, value: i32) {\n    data.push(value);\n}\nfn main() {\n    let mut data = vec![];\n    fill(&mut data, 42);\n}\n",
+      "accept": [
+        "&mut Vec"
+      ]
+    },
+    {
+      "id": "assign_immutable_count",
+      "code": "E0384",
+      "source": "fn main() {\n    let count: i32 = 0;\n    count = 10;\n    println!(\"{}\", count);\n}\n",
+      "accept": [
+        "let mut count"
+      ]
+    },
+    {
+      "id": "assign_immutable_total",
+      "code": "E0384",
+      "source": "fn main() {\n    let total: i64 = 0;\n    total = 99;\n    println!(\"{}\", total);\n}\n",
+      "accept": [
+        "let mut total"
+      ]
+    },
+    {
+      "id": "assign_immutable_score",
+      "code": "E0384",
+      "source": "fn main() {\n    let score: u32 = 0;\n    score = 5;\n    println!(\"{}\", score);\n}\n",
+      "accept": [
+        "let mut score"
+      ]
+    },
+    {
+      "id": "assign_immutable_index",
+      "code": "E0384",
+      "source": "fn main() {\n    let index: usize = 0;\n    index = 1;\n    println!(\"{}\", index);\n}\n",
+      "accept": [
+        "let mut index"
+      ]
+    },
+    {
+      "id": "assign_immutable_limit",
+      "code": "E0384",
+      "source": "fn main() {\n    let limit: i32 = 10;\n    limit = 20;\n    println!(\"{}\", limit);\n}\n",
+      "accept": [
+        "let mut limit"
+      ]
+    },
+    {
+      "id": "assign_immutable_width",
+      "code": "E0384",
+      "source": "fn main() {\n    let width: u32 = 100;\n    width = 200;\n    println!(\"{}\", width);\n}\n",
+      "accept": [
+        "let mut width"
+      ]
+    },
+    {
+      "id": "assign_immutable_height",
+      "code": "E0384",
+      "source": "fn main() {\n    let height: u32 = 50;\n    height = 75;\n    println!(\"{}\", height);\n}\n",
+      "accept": [
+        "let mut height"
+      ]
+    },
+    {
+      "id": "assign_immutable_max_val",
+      "code": "E0384",
+      "source": "fn main() {\n    let max_val: i64 = 0;\n    max_val = 100;\n    println!(\"{}\", max_val);\n}\n",
+      "accept": [
+        "let mut max_val"
+      ]
+    },
+    {
+      "id": "assign_immutable_retries",
+      "code": "E0384",
+      "source": "fn main() {\n    let retries: u32 = 3;\n    retries = 5;\n    println!(\"{}\", retries);\n}\n",
+      "accept": [
+        "let mut retries"
+      ]
+    },
+    {
+      "id": "assign_immutable_offset",
+      "code": "E0384",
+      "source": "fn main() {\n    let offset: i32 = -1;\n    offset = 0;\n    println!(\"{}\", offset);\n}\n",
+      "accept": [
+        "let mut offset"
+      ]
+    },
+    {
+      "id": "assign_immutable_prod_loop",
+      "code": "E0384",
+      "source": "fn main() {\n    let prod: i64 = 0;\n    for i in 0..5u32 {\n        prod += i as i64;\n    }\n    println!(\"{}\", prod);\n}\n",
+      "accept": [
+        "let mut prod"
+      ]
+    },
+    {
+      "id": "assign_immutable_accum_loop",
+      "code": "E0384",
+      "source": "fn main() {\n    let accum: u32 = 0;\n    for i in 0..5u32 {\n        accum += i;\n    }\n    println!(\"{}\", accum);\n}\n",
+      "accept": [
+        "let mut accum"
+      ]
+    },
+    {
+      "id": "assign_immutable_total2_loop",
+      "code": "E0384",
+      "source": "fn main() {\n    let total2: i32 = 0;\n    for i in 0..5u32 {\n        total2 += 1;\n    }\n    println!(\"{}\", total2);\n}\n",
+      "accept": [
+        "let mut total2"
+      ]
+    },
+    {
+      "id": "use_after_move_greeting",
+      "code": "E0382",
+      "source": "fn main() {\n    let greeting = String::from(\"hello\");\n    let _t = greeting;\n    println!(\"{}\", greeting);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ]
+    },
+    {
+      "id": "use_after_move_label",
+      "code": "E0382",
+      "source": "fn main() {\n    let label = String::from(\"hello\");\n    let _t = label;\n    println!(\"{}\", label);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ]
+    },
+    {
+      "id": "use_after_move_token",
+      "code": "E0382",
+      "source": "fn main() {\n    let token = String::from(\"hello\");\n    let _t = token;\n    println!(\"{}\", token);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ]
+    },
+    {
+      "id": "use_after_move_path",
+      "code": "E0382",
+      "source": "fn main() {\n    let path = String::from(\"hello\");\n    let _t = path;\n    println!(\"{}\", path);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ]
+    },
+    {
+      "id": "use_after_move_msg",
+      "code": "E0382",
+      "source": "fn main() {\n    let msg = String::from(\"hello\");\n    let _t = msg;\n    println!(\"{}\", msg);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ]
+    },
+    {
+      "id": "use_after_move_buf",
+      "code": "E0382",
+      "source": "fn main() {\n    let buf = String::from(\"hello\");\n    let _t = buf;\n    println!(\"{}\", buf);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ]
+    },
+    {
+      "id": "use_after_move_data",
+      "code": "E0382",
+      "source": "fn main() {\n    let data = String::from(\"hello\");\n    let _t = data;\n    println!(\"{}\", data);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ]
+    },
+    {
+      "id": "use_after_move_text",
+      "code": "E0382",
+      "source": "fn main() {\n    let text = String::from(\"hello\");\n    let _t = text;\n    println!(\"{}\", text);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ]
+    },
+    {
+      "id": "use_after_move_process_value",
+      "code": "E0382",
+      "source": "fn process(_s: String) {}\nfn main() {\n    let value = String::from(\"test\");\n    process(value);\n    println!(\"{}\", value);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ]
+    },
+    {
+      "id": "use_after_move_store_entry",
+      "code": "E0382",
+      "source": "fn store(_s: String) {}\nfn main() {\n    let entry = String::from(\"test\");\n    store(entry);\n    println!(\"{}\", entry);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ]
+    },
+    {
+      "id": "use_after_move_send_packet",
+      "code": "E0382",
+      "source": "fn send(_s: String) {}\nfn main() {\n    let packet = String::from(\"test\");\n    send(packet);\n    println!(\"{}\", packet);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ]
+    },
+    {
+      "id": "use_after_move_consume_item",
+      "code": "E0382",
+      "source": "fn consume(_s: String) {}\nfn main() {\n    let item = String::from(\"test\");\n    consume(item);\n    println!(\"{}\", item);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ]
+    },
+    {
+      "id": "use_after_move_log_record",
+      "code": "E0382",
+      "source": "fn log(_s: String) {}\nfn main() {\n    let record = String::from(\"test\");\n    log(record);\n    println!(\"{}\", record);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ]
+    },
+    {
+      "id": "use_after_move_format_name",
+      "code": "E0382",
+      "source": "fn main() {\n    let name = String::from(\"world\");\n    let s = name;\n    println!(\"{}, {}\", s, name);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ]
+    },
+    {
+      "id": "use_after_move_format_city",
+      "code": "E0382",
+      "source": "fn main() {\n    let city = String::from(\"world\");\n    let s = city;\n    println!(\"{}, {}\", s, city);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ]
+    },
+    {
+      "id": "use_after_move_format_word",
+      "code": "E0382",
+      "source": "fn main() {\n    let word = String::from(\"world\");\n    let s = word;\n    println!(\"{}, {}\", s, word);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ]
+    },
+    {
+      "id": "push_immutable_nums",
+      "code": "E0596",
+      "source": "fn main() {\n    let nums: Vec<i32> = Vec::new();\n    nums.push(1);\n    println!(\"{:?}\", nums);\n}\n",
+      "accept": [
+        "let mut nums"
+      ]
+    },
+    {
+      "id": "push_immutable_scores",
+      "code": "E0596",
+      "source": "fn main() {\n    let scores: Vec<u32> = Vec::new();\n    scores.push(1);\n    println!(\"{:?}\", scores);\n}\n",
+      "accept": [
+        "let mut scores"
+      ]
+    },
+    {
+      "id": "push_immutable_ids",
+      "code": "E0596",
+      "source": "fn main() {\n    let ids: Vec<i64> = Vec::new();\n    ids.push(1);\n    println!(\"{:?}\", ids);\n}\n",
+      "accept": [
+        "let mut ids"
+      ]
+    },
+    {
+      "id": "push_immutable_flags",
+      "code": "E0596",
+      "source": "fn main() {\n    let flags: Vec<bool> = Vec::new();\n    flags.push(true);\n    println!(\"{:?}\", flags);\n}\n",
+      "accept": [
+        "let mut flags"
+      ]
+    },
+    {
+      "id": "push_immutable_words",
+      "code": "E0596",
+      "source": "fn main() {\n    let words: Vec<String> = Vec::new();\n    words.push(String::from(\"x\"));\n    println!(\"{:?}\", words);\n}\n",
+      "accept": [
+        "let mut words"
+      ]
+    },
+    {
+      "id": "push_immutable_prices",
+      "code": "E0596",
+      "source": "fn main() {\n    let prices: Vec<f64> = Vec::new();\n    prices.push(1.0);\n    println!(\"{:?}\", prices);\n}\n",
+      "accept": [
+        "let mut prices"
+      ]
+    },
+    {
+      "id": "push_immutable_tags",
+      "code": "E0596",
+      "source": "fn main() {\n    let tags: Vec<String> = Vec::new();\n    tags.push(String::from(\"x\"));\n    println!(\"{:?}\", tags);\n}\n",
+      "accept": [
+        "let mut tags"
+      ]
+    },
+    {
+      "id": "push_immutable_counts",
+      "code": "E0596",
+      "source": "fn main() {\n    let counts: Vec<usize> = Vec::new();\n    counts.push(1);\n    println!(\"{:?}\", counts);\n}\n",
+      "accept": [
+        "let mut counts"
+      ]
+    },
+    {
+      "id": "mutable_ref_append_val",
+      "code": "E0596",
+      "source": "fn append_val(buf: &Vec<i32>) {\n    buf.push(1);\n}\nfn main() {\n    let mut buf = vec![];\n    append_val(&mut buf);\n}\n",
+      "accept": [
+        "&mut Vec"
+      ]
+    },
+    {
+      "id": "mutable_ref_add_score",
+      "code": "E0596",
+      "source": "fn add_score(scores: &Vec<u32>) {\n    scores.push(0u32);\n}\nfn main() {\n    let mut scores = vec![];\n    add_score(&mut scores);\n}\n",
+      "accept": [
+        "&mut Vec"
+      ]
+    },
+    {
+      "id": "mutable_ref_push_flag",
+      "code": "E0596",
+      "source": "fn push_flag(flags: &Vec<bool>) {\n    flags.push(false);\n}\nfn main() {\n    let mut flags = vec![];\n    push_flag(&mut flags);\n}\n",
+      "accept": [
+        "&mut Vec"
+      ]
+    },
+    {
+      "id": "mutable_ref_add_word",
+      "code": "E0596",
+      "source": "fn add_word(words: &Vec<String>) {\n    words.push(String::from(\"hi\"));\n}\nfn main() {\n    let mut words = vec![];\n    add_word(&mut words);\n}\n",
+      "accept": [
+        "&mut Vec"
+      ]
+    },
+    {
+      "id": "mutable_ref_insert_id",
+      "code": "E0596",
+      "source": "fn insert_id(ids: &Vec<i64>) {\n    ids.push(1i64);\n}\nfn main() {\n    let mut ids = vec![];\n    insert_id(&mut ids);\n}\n",
+      "accept": [
+        "&mut Vec"
+      ]
+    },
+    {
+      "id": "mutable_ref_extend_list",
+      "code": "E0596",
+      "source": "fn extend_list(list: &Vec<usize>) {\n    list.push(0usize);\n}\nfn main() {\n    let mut list = vec![];\n    extend_list(&mut list);\n}\n",
+      "accept": [
+        "&mut Vec"
+      ]
+    },
+    {
+      "id": "missing_import_hashmap_container",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut container = HashMap::new();\n    container.insert(\"key\", 1);\n}\n",
+      "accept": [
+        "use std::collections::HashMap"
+      ]
+    },
+    {
+      "id": "missing_import_hashmap_store",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut store = HashMap::new();\n    store.insert(\"key\", 1);\n}\n",
+      "accept": [
+        "use std::collections::HashMap"
+      ]
+    },
+    {
+      "id": "missing_import_hashset_container",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut container = HashSet::new();\n    container.insert(1);\n}\n",
+      "accept": [
+        "use std::collections::HashSet"
+      ]
+    },
+    {
+      "id": "missing_import_hashset_store",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut store = HashSet::new();\n    store.insert(1);\n}\n",
+      "accept": [
+        "use std::collections::HashSet"
+      ]
+    },
+    {
+      "id": "missing_import_btreemap_container",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut container = BTreeMap::new();\n    container.insert(\"a\", 1);\n}\n",
+      "accept": [
+        "use std::collections::BTreeMap"
+      ]
+    },
+    {
+      "id": "missing_import_btreemap_store",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut store = BTreeMap::new();\n    store.insert(\"a\", 1);\n}\n",
+      "accept": [
+        "use std::collections::BTreeMap"
+      ]
+    },
+    {
+      "id": "missing_import_btreeset_container",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut container = BTreeSet::new();\n    container.insert(1);\n}\n",
+      "accept": [
+        "use std::collections::BTreeSet"
+      ]
+    },
+    {
+      "id": "missing_import_btreeset_store",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut store = BTreeSet::new();\n    store.insert(1);\n}\n",
+      "accept": [
+        "use std::collections::BTreeSet"
+      ]
+    },
+    {
+      "id": "missing_import_vecdeque_container",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut container = VecDeque::new();\n    container.push_back(1);\n}\n",
+      "accept": [
+        "use std::collections::VecDeque"
+      ]
+    },
+    {
+      "id": "missing_import_vecdeque_store",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut store = VecDeque::new();\n    store.push_back(1);\n}\n",
+      "accept": [
+        "use std::collections::VecDeque"
+      ]
+    },
+    {
+      "id": "missing_import_binaryheap_container",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut container = BinaryHeap::new();\n    container.push(1);\n}\n",
+      "accept": [
+        "use std::collections::BinaryHeap"
+      ]
+    },
+    {
+      "id": "missing_import_binaryheap_store",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut store = BinaryHeap::new();\n    store.push(1);\n}\n",
+      "accept": [
+        "use std::collections::BinaryHeap"
+      ]
+    },
+    {
+      "id": "trailing_semicolon_fn_i32",
+      "code": "E0308",
+      "source": "fn fn_i32() -> i32 {\n    42;\n}\nfn main() {\n    println!(\"{}\", fn_i32());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ]
+    },
+    {
+      "id": "trailing_semicolon_fn_i64",
+      "code": "E0308",
+      "source": "fn fn_i64() -> i64 {\n    100i64;\n}\nfn main() {\n    println!(\"{}\", fn_i64());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ]
+    },
+    {
+      "id": "trailing_semicolon_fn_u32",
+      "code": "E0308",
+      "source": "fn fn_u32() -> u32 {\n    5u32;\n}\nfn main() {\n    println!(\"{}\", fn_u32());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ]
+    },
+    {
+      "id": "trailing_semicolon_fn_u64",
+      "code": "E0308",
+      "source": "fn fn_u64() -> u64 {\n    0u64;\n}\nfn main() {\n    println!(\"{}\", fn_u64());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ]
+    },
+    {
+      "id": "trailing_semicolon_fn_usize",
+      "code": "E0308",
+      "source": "fn fn_usize() -> usize {\n    10usize;\n}\nfn main() {\n    println!(\"{}\", fn_usize());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ]
+    },
+    {
+      "id": "trailing_semicolon_fn_f64",
+      "code": "E0308",
+      "source": "fn fn_f64() -> f64 {\n    3.14;\n}\nfn main() {\n    println!(\"{}\", fn_f64());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ]
+    },
+    {
+      "id": "trailing_semicolon_fn_bool",
+      "code": "E0308",
+      "source": "fn fn_bool() -> bool {\n    true;\n}\nfn main() {\n    println!(\"{}\", fn_bool());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ]
+    },
+    {
+      "id": "trailing_semicolon_compute",
+      "code": "E0308",
+      "source": "fn compute() -> i32 {\n    1 + 1;\n}\nfn main() {\n    println!(\"{}\", compute());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ]
+    },
+    {
+      "id": "trailing_semicolon_get_val",
+      "code": "E0308",
+      "source": "fn get_val() -> i32 {\n    -1;\n}\nfn main() {\n    println!(\"{}\", get_val());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ]
+    },
+    {
+      "id": "trailing_semicolon_size_of",
+      "code": "E0308",
+      "source": "fn size_of() -> u32 {\n    0u32;\n}\nfn main() {\n    println!(\"{}\", size_of());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ]
+    },
+    {
+      "id": "trailing_semicolon_is_ready",
+      "code": "E0308",
+      "source": "fn is_ready() -> bool {\n    false;\n}\nfn main() {\n    println!(\"{}\", is_ready());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ]
+    },
+    {
+      "id": "trailing_semicolon_get_max",
+      "code": "E0308",
+      "source": "fn get_max() -> i64 {\n    i64::MAX;\n}\nfn main() {\n    println!(\"{}\", get_max());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ]
+    },
+    {
+      "id": "trailing_semicolon_pi",
+      "code": "E0308",
+      "source": "fn pi() -> f64 {\n    std::f64::consts::PI;\n}\nfn main() {\n    println!(\"{}\", pi());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ]
+    },
+    {
+      "id": "assign_immutable_count",
+      "code": "E0384",
+      "source": "fn main() {\n    let count: i32 = 0;\n    count = 10;\n    println!(\"{}\", count);\n}\n",
+      "accept": [
+        "let mut count"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "assign_immutable_total",
+      "code": "E0384",
+      "source": "fn main() {\n    let total: i64 = 0;\n    total = 99;\n    println!(\"{}\", total);\n}\n",
+      "accept": [
+        "let mut total"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "assign_immutable_score",
+      "code": "E0384",
+      "source": "fn main() {\n    let score: u32 = 0;\n    score = 5;\n    println!(\"{}\", score);\n}\n",
+      "accept": [
+        "let mut score"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "assign_immutable_index",
+      "code": "E0384",
+      "source": "fn main() {\n    let index: usize = 0;\n    index = 1;\n    println!(\"{}\", index);\n}\n",
+      "accept": [
+        "let mut index"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "assign_immutable_limit",
+      "code": "E0384",
+      "source": "fn main() {\n    let limit: i32 = 10;\n    limit = 20;\n    println!(\"{}\", limit);\n}\n",
+      "accept": [
+        "let mut limit"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "assign_immutable_width",
+      "code": "E0384",
+      "source": "fn main() {\n    let width: u32 = 100;\n    width = 200;\n    println!(\"{}\", width);\n}\n",
+      "accept": [
+        "let mut width"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "assign_immutable_height",
+      "code": "E0384",
+      "source": "fn main() {\n    let height: u32 = 50;\n    height = 75;\n    println!(\"{}\", height);\n}\n",
+      "accept": [
+        "let mut height"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "assign_immutable_max_val",
+      "code": "E0384",
+      "source": "fn main() {\n    let max_val: i64 = 0;\n    max_val = 100;\n    println!(\"{}\", max_val);\n}\n",
+      "accept": [
+        "let mut max_val"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "assign_immutable_retries",
+      "code": "E0384",
+      "source": "fn main() {\n    let retries: u32 = 3;\n    retries = 5;\n    println!(\"{}\", retries);\n}\n",
+      "accept": [
+        "let mut retries"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "assign_immutable_offset",
+      "code": "E0384",
+      "source": "fn main() {\n    let offset: i32 = -1;\n    offset = 0;\n    println!(\"{}\", offset);\n}\n",
+      "accept": [
+        "let mut offset"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "assign_immutable_prod_loop",
+      "code": "E0384",
+      "source": "fn main() {\n    let prod: i64 = 0;\n    for i in 0..5u32 {\n        prod += i as i64;\n    }\n    println!(\"{}\", prod);\n}\n",
+      "accept": [
+        "let mut prod"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "assign_immutable_accum_loop",
+      "code": "E0384",
+      "source": "fn main() {\n    let accum: u32 = 0;\n    for i in 0..5u32 {\n        accum += i;\n    }\n    println!(\"{}\", accum);\n}\n",
+      "accept": [
+        "let mut accum"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "assign_immutable_total2_loop",
+      "code": "E0384",
+      "source": "fn main() {\n    let total2: i32 = 0;\n    for i in 0..5u32 {\n        total2 += 1;\n    }\n    println!(\"{}\", total2);\n}\n",
+      "accept": [
+        "let mut total2"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "use_after_move_greeting",
+      "code": "E0382",
+      "source": "fn main() {\n    let greeting = String::from(\"hello\");\n    let _t = greeting;\n    println!(\"{}\", greeting);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "use_after_move_label",
+      "code": "E0382",
+      "source": "fn main() {\n    let label = String::from(\"hello\");\n    let _t = label;\n    println!(\"{}\", label);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "use_after_move_token",
+      "code": "E0382",
+      "source": "fn main() {\n    let token = String::from(\"hello\");\n    let _t = token;\n    println!(\"{}\", token);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "use_after_move_path",
+      "code": "E0382",
+      "source": "fn main() {\n    let path = String::from(\"hello\");\n    let _t = path;\n    println!(\"{}\", path);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "use_after_move_msg",
+      "code": "E0382",
+      "source": "fn main() {\n    let msg = String::from(\"hello\");\n    let _t = msg;\n    println!(\"{}\", msg);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "use_after_move_buf",
+      "code": "E0382",
+      "source": "fn main() {\n    let buf = String::from(\"hello\");\n    let _t = buf;\n    println!(\"{}\", buf);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "use_after_move_data",
+      "code": "E0382",
+      "source": "fn main() {\n    let data = String::from(\"hello\");\n    let _t = data;\n    println!(\"{}\", data);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "use_after_move_text",
+      "code": "E0382",
+      "source": "fn main() {\n    let text = String::from(\"hello\");\n    let _t = text;\n    println!(\"{}\", text);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "use_after_move_process_value",
+      "code": "E0382",
+      "source": "fn process(_s: String) {}\nfn main() {\n    let value = String::from(\"test\");\n    process(value);\n    println!(\"{}\", value);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "use_after_move_store_entry",
+      "code": "E0382",
+      "source": "fn store(_s: String) {}\nfn main() {\n    let entry = String::from(\"test\");\n    store(entry);\n    println!(\"{}\", entry);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "use_after_move_send_packet",
+      "code": "E0382",
+      "source": "fn send(_s: String) {}\nfn main() {\n    let packet = String::from(\"test\");\n    send(packet);\n    println!(\"{}\", packet);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "use_after_move_consume_item",
+      "code": "E0382",
+      "source": "fn consume(_s: String) {}\nfn main() {\n    let item = String::from(\"test\");\n    consume(item);\n    println!(\"{}\", item);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "use_after_move_log_record",
+      "code": "E0382",
+      "source": "fn log(_s: String) {}\nfn main() {\n    let record = String::from(\"test\");\n    log(record);\n    println!(\"{}\", record);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "use_after_move_format_name",
+      "code": "E0382",
+      "source": "fn main() {\n    let name = String::from(\"world\");\n    let s = name;\n    println!(\"{}, {}\", s, name);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "use_after_move_format_city",
+      "code": "E0382",
+      "source": "fn main() {\n    let city = String::from(\"world\");\n    let s = city;\n    println!(\"{}, {}\", s, city);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "use_after_move_format_word",
+      "code": "E0382",
+      "source": "fn main() {\n    let word = String::from(\"world\");\n    let s = word;\n    println!(\"{}, {}\", s, word);\n}\n",
+      "accept": [
+        ".clone()",
+        "cloning"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "push_immutable_nums",
+      "code": "E0596",
+      "source": "fn main() {\n    let nums: Vec<i32> = Vec::new();\n    nums.push(1);\n    println!(\"{:?}\", nums);\n}\n",
+      "accept": [
+        "let mut nums"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "push_immutable_scores",
+      "code": "E0596",
+      "source": "fn main() {\n    let scores: Vec<u32> = Vec::new();\n    scores.push(1);\n    println!(\"{:?}\", scores);\n}\n",
+      "accept": [
+        "let mut scores"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "push_immutable_ids",
+      "code": "E0596",
+      "source": "fn main() {\n    let ids: Vec<i64> = Vec::new();\n    ids.push(1);\n    println!(\"{:?}\", ids);\n}\n",
+      "accept": [
+        "let mut ids"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "push_immutable_flags",
+      "code": "E0596",
+      "source": "fn main() {\n    let flags: Vec<bool> = Vec::new();\n    flags.push(true);\n    println!(\"{:?}\", flags);\n}\n",
+      "accept": [
+        "let mut flags"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "push_immutable_words",
+      "code": "E0596",
+      "source": "fn main() {\n    let words: Vec<String> = Vec::new();\n    words.push(String::from(\"x\"));\n    println!(\"{:?}\", words);\n}\n",
+      "accept": [
+        "let mut words"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "push_immutable_prices",
+      "code": "E0596",
+      "source": "fn main() {\n    let prices: Vec<f64> = Vec::new();\n    prices.push(1.0);\n    println!(\"{:?}\", prices);\n}\n",
+      "accept": [
+        "let mut prices"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "push_immutable_tags",
+      "code": "E0596",
+      "source": "fn main() {\n    let tags: Vec<String> = Vec::new();\n    tags.push(String::from(\"x\"));\n    println!(\"{:?}\", tags);\n}\n",
+      "accept": [
+        "let mut tags"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "push_immutable_counts",
+      "code": "E0596",
+      "source": "fn main() {\n    let counts: Vec<usize> = Vec::new();\n    counts.push(1);\n    println!(\"{:?}\", counts);\n}\n",
+      "accept": [
+        "let mut counts"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "mutable_ref_append_val",
+      "code": "E0596",
+      "source": "fn append_val(buf: &Vec<i32>) {\n    buf.push(1);\n}\nfn main() {\n    let mut buf = vec![];\n    append_val(&mut buf);\n}\n",
+      "accept": [
+        "&mut Vec"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "mutable_ref_add_score",
+      "code": "E0596",
+      "source": "fn add_score(scores: &Vec<u32>) {\n    scores.push(0u32);\n}\nfn main() {\n    let mut scores = vec![];\n    add_score(&mut scores);\n}\n",
+      "accept": [
+        "&mut Vec"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "mutable_ref_push_flag",
+      "code": "E0596",
+      "source": "fn push_flag(flags: &Vec<bool>) {\n    flags.push(false);\n}\nfn main() {\n    let mut flags = vec![];\n    push_flag(&mut flags);\n}\n",
+      "accept": [
+        "&mut Vec"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "mutable_ref_add_word",
+      "code": "E0596",
+      "source": "fn add_word(words: &Vec<String>) {\n    words.push(String::from(\"hi\"));\n}\nfn main() {\n    let mut words = vec![];\n    add_word(&mut words);\n}\n",
+      "accept": [
+        "&mut Vec"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "mutable_ref_insert_id",
+      "code": "E0596",
+      "source": "fn insert_id(ids: &Vec<i64>) {\n    ids.push(1i64);\n}\nfn main() {\n    let mut ids = vec![];\n    insert_id(&mut ids);\n}\n",
+      "accept": [
+        "&mut Vec"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "mutable_ref_extend_list",
+      "code": "E0596",
+      "source": "fn extend_list(list: &Vec<usize>) {\n    list.push(0usize);\n}\nfn main() {\n    let mut list = vec![];\n    extend_list(&mut list);\n}\n",
+      "accept": [
+        "&mut Vec"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "missing_import_hashmap_container",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut container = HashMap::new();\n    container.insert(\"key\", 1);\n}\n",
+      "accept": [
+        "use std::collections::HashMap"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "missing_import_hashmap_store",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut store = HashMap::new();\n    store.insert(\"key\", 1);\n}\n",
+      "accept": [
+        "use std::collections::HashMap"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "missing_import_hashset_container",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut container = HashSet::new();\n    container.insert(1);\n}\n",
+      "accept": [
+        "use std::collections::HashSet"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "missing_import_hashset_store",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut store = HashSet::new();\n    store.insert(1);\n}\n",
+      "accept": [
+        "use std::collections::HashSet"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "missing_import_btreemap_container",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut container = BTreeMap::new();\n    container.insert(\"a\", 1);\n}\n",
+      "accept": [
+        "use std::collections::BTreeMap"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "missing_import_btreemap_store",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut store = BTreeMap::new();\n    store.insert(\"a\", 1);\n}\n",
+      "accept": [
+        "use std::collections::BTreeMap"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "missing_import_btreeset_container",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut container = BTreeSet::new();\n    container.insert(1);\n}\n",
+      "accept": [
+        "use std::collections::BTreeSet"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "missing_import_btreeset_store",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut store = BTreeSet::new();\n    store.insert(1);\n}\n",
+      "accept": [
+        "use std::collections::BTreeSet"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "missing_import_vecdeque_container",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut container = VecDeque::new();\n    container.push_back(1);\n}\n",
+      "accept": [
+        "use std::collections::VecDeque"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "missing_import_vecdeque_store",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut store = VecDeque::new();\n    store.push_back(1);\n}\n",
+      "accept": [
+        "use std::collections::VecDeque"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "missing_import_binaryheap_container",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut container = BinaryHeap::new();\n    container.push(1);\n}\n",
+      "accept": [
+        "use std::collections::BinaryHeap"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "missing_import_binaryheap_store",
+      "code": "E0433",
+      "source": "fn main() {\n    let mut store = BinaryHeap::new();\n    store.push(1);\n}\n",
+      "accept": [
+        "use std::collections::BinaryHeap"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "trailing_semicolon_fn_i32",
+      "code": "E0308",
+      "source": "fn fn_i32() -> i32 {\n    42;\n}\nfn main() {\n    println!(\"{}\", fn_i32());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "trailing_semicolon_fn_i64",
+      "code": "E0308",
+      "source": "fn fn_i64() -> i64 {\n    100i64;\n}\nfn main() {\n    println!(\"{}\", fn_i64());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "trailing_semicolon_fn_u32",
+      "code": "E0308",
+      "source": "fn fn_u32() -> u32 {\n    5u32;\n}\nfn main() {\n    println!(\"{}\", fn_u32());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "trailing_semicolon_fn_u64",
+      "code": "E0308",
+      "source": "fn fn_u64() -> u64 {\n    0u64;\n}\nfn main() {\n    println!(\"{}\", fn_u64());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "trailing_semicolon_fn_usize",
+      "code": "E0308",
+      "source": "fn fn_usize() -> usize {\n    10usize;\n}\nfn main() {\n    println!(\"{}\", fn_usize());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "trailing_semicolon_fn_f64",
+      "code": "E0308",
+      "source": "fn fn_f64() -> f64 {\n    3.14;\n}\nfn main() {\n    println!(\"{}\", fn_f64());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "trailing_semicolon_fn_bool",
+      "code": "E0308",
+      "source": "fn fn_bool() -> bool {\n    true;\n}\nfn main() {\n    println!(\"{}\", fn_bool());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "trailing_semicolon_compute",
+      "code": "E0308",
+      "source": "fn compute() -> i32 {\n    1 + 1;\n}\nfn main() {\n    println!(\"{}\", compute());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "trailing_semicolon_get_val",
+      "code": "E0308",
+      "source": "fn get_val() -> i32 {\n    -1;\n}\nfn main() {\n    println!(\"{}\", get_val());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "trailing_semicolon_size_of",
+      "code": "E0308",
+      "source": "fn size_of() -> u32 {\n    0u32;\n}\nfn main() {\n    println!(\"{}\", size_of());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "trailing_semicolon_is_ready",
+      "code": "E0308",
+      "source": "fn is_ready() -> bool {\n    false;\n}\nfn main() {\n    println!(\"{}\", is_ready());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "trailing_semicolon_get_max",
+      "code": "E0308",
+      "source": "fn get_max() -> i64 {\n    i64::MAX;\n}\nfn main() {\n    println!(\"{}\", get_max());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ],
+      "kind": "fix"
+    },
+    {
+      "id": "trailing_semicolon_pi",
+      "code": "E0308",
+      "source": "fn pi() -> f64 {\n    std::f64::consts::PI;\n}\nfn main() {\n    println!(\"{}\", pi());\n}\n",
+      "accept": [
+        "remove this semicolon",
+        "remove the semicolon"
+      ],
+      "kind": "fix"
+    }
   ]
 }
