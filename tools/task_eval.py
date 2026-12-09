@@ -215,7 +215,7 @@ def main() -> int:
 
         def one_sample(task, seed):
             workdir = Path(tmp) / f"{task['id']}-{seed}"  # each sample compiles alone
-            workdir.mkdir()
+            workdir.mkdir(exist_ok=True)
             if task["kind"] == "complete":
                 rec = eval_complete(args, task, seed, workdir)
             else:
