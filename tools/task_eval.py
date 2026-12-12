@@ -74,8 +74,12 @@ def run_rustc(args, source: str, workdir: Path, binary: bool) -> subprocess.Comp
     src.parent.mkdir(parents=True, exist_ok=True)
     src.write_text(source)
     out = workdir / "prog"
+    # Always write to a path inside workdir; /dev/null causes rustc to try creating
+    # temp files in /dev/ which fails with permission denied on some systems.
     cmd = [args.rustc, "--edition", "2021", "--color", "never", "--crate-name", "eval",
-           "-o", str(out) if binary else os.devnull, "src/main.rs"]
+           "-o", str(out), "src/main.rs"]
+    if not binary:
+        cmd += ["--emit", "metadata"]
     return subprocess.run(cmd, cwd=workdir, capture_output=True, text=True, timeout=120)
 
 
@@ -240,8 +244,7 @@ def eval_fix(args, task, seed, prompt, workdir: Path):
             patch_dir = workdir / "patch"
             patch_dir.mkdir(exist_ok=True)
             result = run_rustc(args, patched, patch_dir, binary=False)
-            passed = (result.returncode == 0 or
-                      f"error[{task['code']}]" not in result.stderr)
+            passed = result.returncode == 0
             return {"output": cont, "patched": patched, "passed": passed,
                     "stage": "pass" if passed else "wrong",
                     "detail": "compile-pass" if passed else "compile-fail",
