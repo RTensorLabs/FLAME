@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -122,6 +123,83 @@ def error_prompt(stderr: str) -> str:
     return text.rstrip() + "\nhelp:"
 
 
+# ---------------------------------------------------------------- compile-judge patch extraction
+
+def extract_patch(output: str) -> dict:
+    """Parse rustc-style diff lines from model output into a structured patch.
+
+    Handles three formats the model produces:
+      LL + use std::collections::HashSet;   → import to prepend
+      N  + use std::collections::HashMap;   → import (alternate format)
+      LL - <old line> / LL + <new line>     → line replacement
+      N  | <corrected line>  (next line has +++) → corrected line at position N
+    """
+    lines = output.splitlines()
+    imports, ll_minus, ll_plus, line_corrections = [], [], [], []
+
+    for i, line in enumerate(lines):
+        # import additions: "LL + use ...;" or "N + use ...;"
+        m = re.match(r'^(?:LL|\d+)\s*\+\s+(use\s+\S+;)\s*$', line)
+        if m:
+            imports.append(m.group(1))
+            continue
+
+        # LL - <code>  (non-import)
+        m = re.match(r'^LL -\s+(.+)$', line)
+        if m:
+            ll_minus.append(m.group(1).rstrip())
+            continue
+
+        # LL + <code>  (non-import, caught above)
+        m = re.match(r'^LL \+\s+(.+)$', line)
+        if m:
+            ll_plus.append(m.group(1).rstrip())
+            continue
+
+        # "N | <corrected line>" followed immediately by a line containing +++
+        # Use exactly one space after | to preserve source indentation in group(2)
+        m = re.match(r'^(\d+) \| (.+)$', line)
+        if m and i + 1 < len(lines) and re.search(r'\+{2,}', lines[i + 1]):
+            line_corrections.append((int(m.group(1)), m.group(2)))
+
+    return {
+        "imports":          list(dict.fromkeys(imports)),   # deduplicate, preserve order
+        "replacements":     list(zip(ll_minus, ll_plus)),
+        "line_corrections": line_corrections,
+    }
+
+
+def apply_patch(source: str, patch: dict) -> str | None:
+    """Apply an extracted patch to source. Returns patched source, or None if nothing applied."""
+    src_lines = source.splitlines()
+
+    # Priority 1: import — prepend unique use-statements
+    if patch["imports"]:
+        return "\n".join(patch["imports"]) + "\n" + source
+
+    # Priority 2: LL- / LL+ replacement pairs
+    if patch["replacements"]:
+        changed = False
+        for old, new in patch["replacements"]:
+            for i, sl in enumerate(src_lines):
+                if sl.strip() == old.strip():
+                    indent = len(sl) - len(sl.lstrip())
+                    src_lines[i] = " " * indent + new.lstrip()
+                    changed = True
+                    break
+        if changed:
+            return "\n".join(src_lines)
+
+    # Priority 3: line-number correction (N | corrected with +++ marker)
+    for lineno, corrected in patch["line_corrections"]:
+        idx = lineno - 1
+        if 0 <= idx < len(src_lines):
+            src_lines[idx] = corrected
+            return "\n".join(src_lines)
+
+    return None
+
+
 # ---------------------------------------------------------------- tasks
 
 def eval_complete(args, task, seed, workdir):
@@ -152,13 +230,30 @@ def eval_complete(args, task, seed, workdir):
     return rec
 
 
-def eval_fix(args, task, seed, prompt):
+def eval_fix(args, task, seed, prompt, workdir: Path):
     cont = generate(args, prompt, seed)
-    # Judge only the help text right after `help:`, not later drift.
+
+    if args.judge == "compile" and task.get("source") and task.get("code"):
+        patch = extract_patch(cont)
+        patched = apply_patch(task["source"], patch)
+        if patched is not None:
+            patch_dir = workdir / "patch"
+            patch_dir.mkdir(exist_ok=True)
+            result = run_rustc(args, patched, patch_dir, binary=False)
+            passed = (result.returncode == 0 or
+                      f"error[{task['code']}]" not in result.stderr)
+            return {"output": cont, "patched": patched, "passed": passed,
+                    "stage": "pass" if passed else "wrong",
+                    "detail": "compile-pass" if passed else "compile-fail",
+                    "judge": "compile"}
+        # patch extraction failed — fall through to substring
+
+    # Substring fallback (default judge, or when no patch could be extracted)
     head = "\n".join(cont.splitlines()[: args.fix_lines])
     hit = next((s for s in task["accept"] if s in head), None)
     return {"output": cont, "judged": head, "passed": hit is not None,
-            "stage": "pass" if hit else "wrong", "detail": hit or ""}
+            "stage": "pass" if hit else "wrong", "detail": hit or "",
+            "judge": "substring"}
 
 
 def build_fix_prompt(args, task, workdir) -> str:
@@ -190,6 +285,9 @@ def main() -> int:
                    help="samples generated at the same time (default: 4, or fewer CPUs)")
     p.add_argument("--gpu", action="store_true", help="do not pass --cpu to flame")
     p.add_argument("--out", help="save every sample and the scores as JSON")
+    p.add_argument("--judge", choices=["substring", "compile"], default="substring",
+                   help="how to score fix tasks: substring match (default) or "
+                        "compile-verify (extract LL+/LL- patch, apply, check error gone)")
     args = p.parse_args()
 
     args.root = str(Path(args.root).expanduser().resolve())
@@ -219,7 +317,7 @@ def main() -> int:
             if task["kind"] == "complete":
                 rec = eval_complete(args, task, seed, workdir)
             else:
-                rec = eval_fix(args, task, seed, prompts[task["id"]])
+                rec = eval_fix(args, task, seed, prompts[task["id"]], workdir)
             rec["seed"] = seed
             return rec
 
