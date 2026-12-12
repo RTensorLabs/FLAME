@@ -93,3 +93,47 @@ stages:
     outs:
       - eval-results.json
       - eval-report.md
+
+  finetune-lintless:
+    desc: >
+      Fine-tune DGX base model on rustc error→fix pairs.
+      Runs on Google Colab T4 (tools/colab_finetune.ipynb).
+      After training: download model.safetensors from Drive
+      (flame-finetune/output/lintless-v*/checkpoints/latest/)
+      into runs/lintless-finetune/checkpoints/latest/, then
+      run `dvc commit finetune-lintless` to record the checkpoint.
+    cmd: >
+      python3 -c "
+      import sys, json
+      from pathlib import Path
+      p = Path('runs/lintless-finetune/checkpoints/latest/state.json')
+      if not p.exists():
+          sys.exit('error: lintless checkpoint not found -- download from Google Drive first')
+      s = json.loads(p.read_text())
+      print(f'lintless checkpoint: step={s[\"step\"]}, val_loss={s[\"best_val_loss\"]:.4f}')
+      "
+    deps:
+      - data/splits/rustc_tests_v1.json
+      - data/rustc-ui-errors/e433_supplement.jsonl
+    outs:
+      - runs/lintless-finetune:
+          cache: false   # weights are large; push manually with: dvc push
+          persist: true
+
+  eval-lintless:
+    desc: "Fix-task eval on the Lintless fine-tuned model: 158 tasks × 5 seeds"
+    cmd: >
+      python3 tools/task_eval.py
+        --run runs/lintless-finetune
+        --only fix
+        --seeds 5
+        --jobs 2
+        --out lintless-eval-results.json
+        --mlflow
+        --model-version lintless-v6
+    deps:
+      - runs/lintless-finetune
+      - tools/eval/rust_tasks.json
+      - tools/task_eval.py
+    outs:
+      - lintless-eval-results.json

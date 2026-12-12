@@ -190,6 +190,10 @@ def main() -> int:
                    help="samples generated at the same time (default: 4, or fewer CPUs)")
     p.add_argument("--gpu", action="store_true", help="do not pass --cpu to flame")
     p.add_argument("--out", help="save every sample and the scores as JSON")
+    p.add_argument("--mlflow", action="store_true",
+                   help="log metrics to DagHub MLflow (needs: pip install mlflow dagshub)")
+    p.add_argument("--model-version", default="",
+                   help="label for the model version, e.g. v4 or v6 (logged to MLflow)")
     args = p.parse_args()
 
     args.root = str(Path(args.root).expanduser().resolve())
@@ -259,15 +263,19 @@ def main() -> int:
         Path(args.out).write_text(json.dumps(report, indent=2))
         print(f"\nAll samples saved to {args.out}")
 
-    if _MLFLOW and summary and _dh.setup():
+    if args.mlflow and _MLFLOW and summary and _dh.setup():
         run_label = Path(args.run).name
-        with mlflow.start_run(run_name=f"eval-{run_label}"):
-            mlflow.log_params({
+        mlflow_run_name = f"eval-{run_label}" + (f"-{args.model_version}" if args.model_version else "")
+        with mlflow.start_run(run_name=mlflow_run_name):
+            params = {
                 "eval_run":    args.run,
                 "seeds":       args.seeds,
                 "max_tokens":  args.max_tokens,
                 "temperature": args.temperature,
-            })
+            }
+            if args.model_version:
+                params["model_version"] = args.model_version
+            mlflow.log_params(params)
             for kind, s in summary.items():
                 prefix = kind
                 mlflow.log_metrics({
@@ -276,6 +284,11 @@ def main() -> int:
                     f"{prefix}_samples":           s["samples"],
                     f"{prefix}_any_at_{args.seeds}": s[f"any@{args.seeds}"],
                 })
+            if args.out and Path(args.out).exists():
+                mlflow.log_artifact(args.out)
+    elif args.mlflow and not _MLFLOW:
+        print("\nwarning: --mlflow requested but mlflow/dagshub not installed; "
+              "run: pip install mlflow dagshub")
 
     return 0
 
