@@ -1,0 +1,775 @@
+{
+  "run": "runs/lintless-finetune",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "max_tokens": 120,
+  "temperature": 0.5,
+  "summary": {
+    "fix": {
+      "tasks": 16,
+      "samples": 80,
+      "passed": 62,
+      "rate": 0.775,
+      "any@5": 0.875
+    }
+  },
+  "tasks": [
+    {
+      "id": "use_after_move",
+      "kind": "fix",
+      "prompt": "error[E0382]: borrow of moved value: `s`\n --> src/main.rs:4:20\n  |\n2 |     let s = String::from(\"hello\");\n  |         - move occurs because `s` has type `String`, which does not implement the `Copy` trait\n3 |     let t = s;\n  |             - value moved here\n4 |     println!(\"{}\", s);\n  |                    ^ value borrowed here after move\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " consider cloning the value if the performance cost is acceptable\n  |\n3 |     let s = String::from(\"hello\");\n  |         +\n  |         ++++++++\n",
+          "judged": " consider cloning the value if the performance cost is acceptable\n  |\n3 |     let s = String::from(\"hello\");\n  |         +",
+          "passed": true,
+          "stage": "pass",
+          "detail": "cloning",
+          "seed": 1
+        },
+        {
+          "output": " consider cloning the value before moving it into the closure\n  |\n3 |     let s = String::from(\"hello\");\n  |         +\n4 |     println!(\"{}\", s);\n  |                    +\n",
+          "judged": " consider cloning the value before moving it into the closure\n  |\n3 |     let s = String::from(\"hello\");\n  |         +",
+          "passed": true,
+          "stage": "pass",
+          "detail": "cloning",
+          "seed": 2
+        },
+        {
+          "output": " consider cloning the value if the performance cost is acceptable\n  |\n3 |     let s = String::from(\"hello\");\n  |         +\n4 |     let t = s;\n  |             +\nhelp: consider cloning the value if the performance cost is acceptable\n  |\n3 |     let s = String::from(\"hello\");\n  |         +\n4 |     println!(\"{}\", s);\n  |                    ++++++++++\n",
+          "judged": " consider cloning the value if the performance cost is acceptable\n  |\n3 |     let s = String::from(\"hello\");\n  |         +",
+          "passed": true,
+          "stage": "pass",
+          "detail": "cloning",
+          "seed": 3
+        },
+        {
+          "output": " consider cloning the value if the performance cost is acceptable\n  |\n3 |     let s = String::from(\"hello\");\n  |         + the value moved here\n4 |     println!(\"{}\", s);\n  |                    +++++++++++++\n",
+          "judged": " consider cloning the value if the performance cost is acceptable\n  |\n3 |     let s = String::from(\"hello\");\n  |         + the value moved here",
+          "passed": true,
+          "stage": "pass",
+          "detail": "cloning",
+          "seed": 4
+        },
+        {
+          "output": " consider cloning the value if the performance cost is acceptable\n  |\n3 |     let s = String::from(\"hello\");\n  |         +\n4 |     println!(\"{}\", s);\n  |                    ++++++++++\n",
+          "judged": " consider cloning the value if the performance cost is acceptable\n  |\n3 |     let s = String::from(\"hello\");\n  |         +",
+          "passed": true,
+          "stage": "pass",
+          "detail": "cloning",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "assign_immutable",
+      "kind": "fix",
+      "prompt": "error[E0384]: cannot assign twice to immutable variable `x`\n --> src/main.rs:3:5\n  |\n2 |     let x = 5;\n  |         - first assignment to `x`\n3 |     x = 6;\n  |     ^^^^^ cannot assign twice to immutable variable\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " consider making this binding mutable\n  |\n2 |     let mut x = 0;\n  |         +++\n",
+          "judged": " consider making this binding mutable\n  |\n2 |     let mut x = 0;\n  |         +++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut x",
+          "seed": 1
+        },
+        {
+          "output": " consider making this binding mutable\n  |\n2 |     let mut x = 0;\n  |         +++\n",
+          "judged": " consider making this binding mutable\n  |\n2 |     let mut x = 0;\n  |         +++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut x",
+          "seed": 2
+        },
+        {
+          "output": " consider making this binding mutable\n  |\n2 |     let mut x = 0;\n  |         +++\n",
+          "judged": " consider making this binding mutable\n  |\n2 |     let mut x = 0;\n  |         +++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut x",
+          "seed": 3
+        },
+        {
+          "output": " consider making this binding mutable\n  |\n2 |     let mut x = 0;\n  |         +++\n",
+          "judged": " consider making this binding mutable\n  |\n2 |     let mut x = 0;\n  |         +++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut x",
+          "seed": 4
+        },
+        {
+          "output": " consider making this binding mutable\n  |\n2 |     let mut x = 5;\n  |         +++\n",
+          "judged": " consider making this binding mutable\n  |\n2 |     let mut x = 5;\n  |         +++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut x",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "typo_variable",
+      "kind": "fix",
+      "prompt": "error[E0425]: cannot find value `cont` in this scope\n --> src/main.rs:3:20\n  |\n3 |     println!(\"{}\", cont);\n  |                    ^^^^\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " you may want to use `iter_mut` here\n  |\n3 |     let mut cont = Mutex::new(Vec::new());\n  |         ++++++++\n",
+          "judged": " you may want to use `iter_mut` here\n  |\n3 |     let mut cont = Mutex::new(Vec::new());\n  |         ++++++++",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 1
+        },
+        {
+          "output": " a local variable with a similar name exists\n  |\n3 |     println!(\"{}\", cont);\n  |                   ^^^^\n",
+          "judged": " a local variable with a similar name exists\n  |\n3 |     println!(\"{}\", cont);\n  |                   ^^^^",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 2
+        },
+        {
+          "output": " a local variable with a similar name exists\n  |\n3 |     println!(\"{}\", cont);\n  |                   ^^^^^^^\n",
+          "judged": " a local variable with a similar name exists\n  |\n3 |     println!(\"{}\", cont);\n  |                   ^^^^^^^",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 3
+        },
+        {
+          "output": " a local variable with a similar name exists\n  |\n3 |     println!(\"{}\", cont);\n  |                   ~~~~~\n\n",
+          "judged": " a local variable with a similar name exists\n  |\n3 |     println!(\"{}\", cont);\n  |                   ~~~~~",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 4
+        },
+        {
+          "output": " a local variable with a similar name exists\n  |\n3 |     println!(\"{}\", cont);\n  |                   ^^^^^ not found in this scope\n  |\nhelp: a local variable with a similar name exists (notice the capitalization)\n  |\n3 |     println!(\"{}\", cont);\n  |                   ~~~~~~\n\n",
+          "judged": " a local variable with a similar name exists\n  |\n3 |     println!(\"{}\", cont);\n  |                   ^^^^^ not found in this scope",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "push_immutable_vec",
+      "kind": "fix",
+      "prompt": "error[E0596]: cannot borrow `v` as mutable, as it is not declared as mutable\n --> src/main.rs:3:5\n  |\n3 |     v.push(1);\n  |     ^ cannot borrow as mutable\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " consider changing this to be mutable\n  |\n3 |     let mut v = Vec::new();\n  |         +++\n",
+          "judged": " consider changing this to be mutable\n  |\n3 |     let mut v = Vec::new();\n  |         +++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut v",
+          "seed": 1
+        },
+        {
+          "output": " consider changing this to be mutable\n  |\n3 |     let mut v = Vec::new();\n  |         +++\n",
+          "judged": " consider changing this to be mutable\n  |\n3 |     let mut v = Vec::new();\n  |         +++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut v",
+          "seed": 2
+        },
+        {
+          "output": " consider changing this to be mutable\n  |\n3 |     let mut v = Vec::new();\n  |         +++\n",
+          "judged": " consider changing this to be mutable\n  |\n3 |     let mut v = Vec::new();\n  |         +++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut v",
+          "seed": 3
+        },
+        {
+          "output": " consider changing this to be mutable\n  |\n3 |     let mut v = vec![1, 2, 3];\n  |         +++\n",
+          "judged": " consider changing this to be mutable\n  |\n3 |     let mut v = vec![1, 2, 3];\n  |         +++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut v",
+          "seed": 4
+        },
+        {
+          "output": " consider changing this to be mutable\n  |\n3 |     let mut v = Vec::new();\n  |         +++\n",
+          "judged": " consider changing this to be mutable\n  |\n3 |     let mut v = Vec::new();\n  |         +++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut v",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "missing_import",
+      "kind": "fix",
+      "prompt": "error[E0433]: cannot find type `HashMap` in this scope\n --> src/main.rs:2:17\n  |\n2 |     let mut m = HashMap::new();\n  |                 ^^^^^^^ use of undeclared type `HashMap`\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " consider importing this struct\n  |\n1   + use std::collections::HashMap;\n  |\n\n",
+          "judged": " consider importing this struct\n  |\n1   + use std::collections::HashMap;\n  |",
+          "passed": true,
+          "stage": "pass",
+          "detail": "use std::collections::HashMap",
+          "seed": 1
+        },
+        {
+          "output": " consider importing this struct\n   |\n1   + use std::collections::HashMap;\n   |\n",
+          "judged": " consider importing this struct\n   |\n1   + use std::collections::HashMap;\n   |",
+          "passed": true,
+          "stage": "pass",
+          "detail": "use std::collections::HashMap",
+          "seed": 2
+        },
+        {
+          "output": " consider importing this struct\n  |\n1   + use std::collections::HashMap;\n  |\n\n",
+          "judged": " consider importing this struct\n  |\n1   + use std::collections::HashMap;\n  |",
+          "passed": true,
+          "stage": "pass",
+          "detail": "use std::collections::HashMap",
+          "seed": 3
+        },
+        {
+          "output": " consider importing this struct\n  |\n1   + use std::collections::HashMap;\n  |\n\n",
+          "judged": " consider importing this struct\n  |\n1   + use std::collections::HashMap;\n  |",
+          "passed": true,
+          "stage": "pass",
+          "detail": "use std::collections::HashMap",
+          "seed": 4
+        },
+        {
+          "output": " consider importing this struct\n  |\n1   + use std::collections::HashMap;\n  |\n\n",
+          "judged": " consider importing this struct\n  |\n1   + use std::collections::HashMap;\n  |",
+          "passed": true,
+          "stage": "pass",
+          "detail": "use std::collections::HashMap",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "trailing_semicolon",
+      "kind": "fix",
+      "prompt": "error[E0308]: mismatched types\n --> src/main.rs:1:14\n  |\n1 | fn five() -> i32 {\n  |    ----      ^^^ expected `i32`, found `()`\n  |    |\n  |    implicitly returns `()` as its body has no tail or `return` expression\n2 |     5;\n  |      - help:",
+      "samples": [
+        {
+          "output": " remove this semicolon to return this value\n  |\n2 -     5;\n  |      ^^^^^ expected `i32`, found `()`\n  |\nhelp: consider returning the local binding `s`\n  |\n1 |     s;\n  |     +++\n\n",
+          "judged": " remove this semicolon to return this value\n  |\n2 -     5;\n  |      ^^^^^ expected `i32`, found `()`",
+          "passed": true,
+          "stage": "pass",
+          "detail": "remove this semicolon",
+          "seed": 1
+        },
+        {
+          "output": " remove this semicolon to return this value\n  |\n2 -     5;\n  |      ^^^^^ not found in this scope\n  |\nhelp: consider returning the local binding `s`\n  |\n1 | fn five() -> i32 {\n  |    +++\n",
+          "judged": " remove this semicolon to return this value\n  |\n2 -     5;\n  |      ^^^^^ not found in this scope",
+          "passed": true,
+          "stage": "pass",
+          "detail": "remove this semicolon",
+          "seed": 2
+        },
+        {
+          "output": " remove this semicolon to return this value\n  |\n2 -     5;\n  |      ^^^ expected `i32`, found `()`\n  |\nnote: function defined here\n  --> $DIR/issue-50412-while-exhaustive.rs:3:4\n   |\nLL | fn five() -> i32 {\n   | ^^^^^^^^^^^^^^^^\nhelp: there is an enum variant `std::mem::drop`, which causes a value to be dropped\n    --> $DIR/issue-50412-while-exhaustive.rs:3:4",
+          "judged": " remove this semicolon to return this value\n  |\n2 -     5;\n  |      ^^^ expected `i32`, found `()`",
+          "passed": true,
+          "stage": "pass",
+          "detail": "remove this semicolon",
+          "seed": 3
+        },
+        {
+          "output": " remove this semicolon to return this value\n  |\n2 -     6;\n  |      ^^^ expected `i32`, found `()`\n  |\nhelp: consider returning the local binding `s`\n  |\n1 | fn ten() -> i32 {\n  |     ++++\n",
+          "judged": " remove this semicolon to return this value\n  |\n2 -     6;\n  |      ^^^ expected `i32`, found `()`",
+          "passed": true,
+          "stage": "pass",
+          "detail": "remove this semicolon",
+          "seed": 4
+        },
+        {
+          "output": " remove this semicolon to return this value\n  |\n2 -     5;\n  |      ^^^ expected `i32`, found `()`\n  |\nhelp: consider returning the local binding `s`\n  |\n1 | fn five() -> i32 {\n  |     ++++\n",
+          "judged": " remove this semicolon to return this value\n  |\n2 -     5;\n  |      ^^^ expected `i32`, found `()`",
+          "passed": true,
+          "stage": "pass",
+          "detail": "remove this semicolon",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "mutable_reference",
+      "kind": "fix",
+      "prompt": "error[E0596]: cannot borrow `*v` as mutable, as it is behind a `&` reference\n --> src/main.rs:2:5\n  |\n2 |     v.push(1);\n  |     ^ `v` is a `&` reference, so it cannot be borrowed as mutable\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " consider changing this to be a mutable reference\n  |\n1 | fn push_u64(v: &mut Vec<u64>) {\n  |               ++++\n\n",
+          "judged": " consider changing this to be a mutable reference\n  |\n1 | fn push_u64(v: &mut Vec<u64>) {\n  |               ++++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "&mut Vec",
+          "seed": 1
+        },
+        {
+          "output": " consider changing this to be a mutable reference\n  |\n1 | fn push_u32(v: &mut Vec<u32>) {\n  |               ++++\n\n",
+          "judged": " consider changing this to be a mutable reference\n  |\n1 | fn push_u32(v: &mut Vec<u32>) {\n  |               ++++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "&mut Vec",
+          "seed": 2
+        },
+        {
+          "output": " consider changing this to be a mutable reference\n  |\n1 | fn push_v(v: &mut Vec<i32>) {\n  |               ++++\n\n",
+          "judged": " consider changing this to be a mutable reference\n  |\n1 | fn push_v(v: &mut Vec<i32>) {\n  |               ++++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "&mut Vec",
+          "seed": 3
+        },
+        {
+          "output": " consider changing this to be a mutable reference\n  |\n1 | fn add_one(v: &mut Vec<i32>) {\n  |               ++++\n\n",
+          "judged": " consider changing this to be a mutable reference\n  |\n1 | fn add_one(v: &mut Vec<i32>) {\n  |               ++++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "&mut Vec",
+          "seed": 4
+        },
+        {
+          "output": " consider changing this to be a mutable reference\n  |\n1 | fn add_i32(v: &mut i32) {\n  |           ++++\n\n",
+          "judged": " consider changing this to be a mutable reference\n  |\n1 | fn add_i32(v: &mut i32) {\n  |           ++++",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "str_to_int",
+      "kind": "fix",
+      "prompt": "error[E0308]: mismatched types\n --> src/main.rs:2:18\n  |\n2 |     let x: i32 = \"5\";\n  |            ---   ^^^ expected `i32`, found `&str`\n  |            |\n  |            expected due to this\nhelp:",
+      "samples": [
+        {
+          "output": " try using a conversion method\n  |\n2 |     let x: i32 = \"5\".parse().unwrap();\n  |                      +++++++++++++++++\n\n",
+          "judged": " try using a conversion method\n  |\n2 |     let x: i32 = \"5\".parse().unwrap();\n  |                      +++++++++++++++++",
+          "passed": true,
+          "stage": "pass",
+          "detail": ".parse",
+          "seed": 1
+        },
+        {
+          "output": " consider borrowing here\n  |\n2 |     let x: i32 = \"5\".to_string();\n  |         +++\n\n",
+          "judged": " consider borrowing here\n  |\n2 |     let x: i32 = \"5\".to_string();\n  |         +++",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 2
+        },
+        {
+          "output": " consider borrowing here\n  |\n2 |     let x: i32 = \"5\".parse().unwrap();\n  |                       +\n",
+          "judged": " consider borrowing here\n  |\n2 |     let x: i32 = \"5\".parse().unwrap();\n  |                       +",
+          "passed": true,
+          "stage": "pass",
+          "detail": ".parse",
+          "seed": 3
+        },
+        {
+          "output": " consider borrowing here\n  |\n2 |     let x: i32 = \"5\".parse().unwrap();\n  |                       +\n",
+          "judged": " consider borrowing here\n  |\n2 |     let x: i32 = \"5\".parse().unwrap();\n  |                       +",
+          "passed": true,
+          "stage": "pass",
+          "detail": ".parse",
+          "seed": 4
+        },
+        {
+          "output": " consider borrowing here\n  |\n2 |     let x: i32 = \"5\".to_string();\n  |         +\n",
+          "judged": " consider borrowing here\n  |\n2 |     let x: i32 = \"5\".to_string();\n  |         +",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "use_after_move_fn",
+      "kind": "fix",
+      "prompt": "error[E0382]: borrow of moved value: `name`\n --> src/main.rs:5:20\n  |\n3 |     let name = String::from(\"Alice\");\n  |         ---- move occurs because `name` has type `String`, which does not implement the `Copy` trait\n4 |     take(name);\n  |          ---- value moved here\n5 |     println!(\"{}\", name);\n  |                    ^^^^ value borrowed here after move\n  |\nnote: consider changing this parameter type in function `take` to borrow instead if owning the value isn't necessary\n --> src/main.rs:1:13\n  |\n1 | fn take(_s: String) {}\n  |    ----     ^^^^^^ this parameter takes ownership of the value\n  |    |\n  |    in this function\nhelp:",
+      "samples": [
+        {
+          "output": " you can `clone` the value and consume it, but this might not be your desired behavior\n  |\n1 | fn clone(_s: String) {}\n  |    ++++++++++\n",
+          "judged": " you can `clone` the value and consume it, but this might not be your desired behavior\n  |\n1 | fn clone(_s: String) {}\n  |    ++++++++++",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 1
+        },
+        {
+          "output": " consider cloning the value if the performance cost is acceptable\n  |\n1 | fn take(_s: String) {}\n  |    ++++++++\n",
+          "judged": " consider cloning the value if the performance cost is acceptable\n  |\n1 | fn take(_s: String) {}\n  |    ++++++++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "cloning",
+          "seed": 2
+        },
+        {
+          "output": " consider cloning the value if the performance cost is acceptable\n  |\n3 |     take(name.clone());\n  |         ++++++++++\n",
+          "judged": " consider cloning the value if the performance cost is acceptable\n  |\n3 |     take(name.clone());\n  |         ++++++++++",
+          "passed": true,
+          "stage": "pass",
+          "detail": ".clone()",
+          "seed": 3
+        },
+        {
+          "output": " consider borrowing here\n  |\n1 |     take(name);\n  |     ^ value used here after move\n  |\nhelp: consider borrowing here\n  |\n1 | fn take(_s: String) {}\n  |    ++++\n",
+          "judged": " consider borrowing here\n  |\n1 |     take(name);\n  |     ^ value used here after move",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 4
+        },
+        {
+          "output": " consider cloning the value if the performance cost is acceptable\n  |\n1 | fn take(_s: String) {}\n  |   ++++++++\n",
+          "judged": " consider cloning the value if the performance cost is acceptable\n  |\n1 | fn take(_s: String) {}\n  |   ++++++++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "cloning",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "assign_immutable_str",
+      "kind": "fix",
+      "prompt": "error[E0384]: cannot assign twice to immutable variable `msg`\n --> src/main.rs:3:5\n  |\n2 |     let msg = String::from(\"hello\");\n  |         --- first assignment to `msg`\n3 |     msg = String::from(\"world\");\n  |     ^^^ cannot assign twice to immutable variable\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " consider making this binding mutable\n  |\n2 |     let mutmsg = String::from(\"hello\");\n  |         +++\n",
+          "judged": " consider making this binding mutable\n  |\n2 |     let mutmsg = String::from(\"hello\");\n  |         +++",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 1
+        },
+        {
+          "output": " consider making this binding mutable\n  |\n2 |     let mut msg = String::from(\"hello\");\n  |         +++\n",
+          "judged": " consider making this binding mutable\n  |\n2 |     let mut msg = String::from(\"hello\");\n  |         +++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut msg",
+          "seed": 2
+        },
+        {
+          "output": " consider making this binding mutable\n  |\n2 |     let mut msg = String::from(\"hello\");\n  |         +++\n",
+          "judged": " consider making this binding mutable\n  |\n2 |     let mut msg = String::from(\"hello\");\n  |         +++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut msg",
+          "seed": 3
+        },
+        {
+          "output": " consider making this binding mutable\n  |\n2 |     let mut msg = String::from(\"hello\");\n  |         +++\n",
+          "judged": " consider making this binding mutable\n  |\n2 |     let mut msg = String::from(\"hello\");\n  |         +++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut msg",
+          "seed": 4
+        },
+        {
+          "output": " consider making this binding mutable\n  |\n2 |     let mut msg = String::from(\"hello\");\n  |         +++\nhelp: consider mutably borrowing `msg`\n  |\n2 |     let mut msg = String::from(\"hello\");\n  |         +++\n",
+          "judged": " consider making this binding mutable\n  |\n2 |     let mut msg = String::from(\"hello\");\n  |         +++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut msg",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "typo_variable_result",
+      "kind": "fix",
+      "prompt": "error[E0425]: cannot find value `rsult` in this scope\n --> src/main.rs:3:20\n  |\n3 |     println!(\"{}\", rsult);\n  |                    ^^^^^\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " a local variable with a similar name exists\n  |\n3 |     println!(\"{}\", rsult);\n  |                   ^^^^^ not found in this scope\n  |\nhelp: a local variable with a similar name exists: `sult`\n  |\n3 |     println!(\"{}\", rsult);\n  |                   ^^^^^ not found in this scope\n  |\nhelp: a local variable with a similar name exists: `sult`\n  |\n3 |     println!(\"{}\", rsult);\n  |                   ^^^^^ not found in this scope\n  |\nhelp",
+          "judged": " a local variable with a similar name exists\n  |\n3 |     println!(\"{}\", rsult);\n  |                   ^^^^^ not found in this scope",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 1
+        },
+        {
+          "output": " you can convert an `Option::<T>` to `Option<i32>`, add `Option::is_none` to its value\nhelp: consider introducing a `Option` here\n  |\n3 |     println!(\"{}\", rsult);\n  |                    +\n",
+          "judged": " you can convert an `Option::<T>` to `Option<i32>`, add `Option::is_none` to its value\nhelp: consider introducing a `Option` here\n  |\n3 |     println!(\"{}\", rsult);",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 2
+        },
+        {
+          "output": " you can convert an `Option` to `Option<i32>`\n  |\n3 |     println!(\"{}\", rsult);\n  |                   ~~~~~~~\n",
+          "judged": " you can convert an `Option` to `Option<i32>`\n  |\n3 |     println!(\"{}\", rsult);\n  |                   ~~~~~~~",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 3
+        },
+        {
+          "output": " you can convert an `TryFrom` to an `TryFrom`\n  |\n3 |     println!(\"{}\", rsult);\n  |                   ~~~~~~\n",
+          "judged": " you can convert an `TryFrom` to an `TryFrom`\n  |\n3 |     println!(\"{}\", rsult);\n  |                   ~~~~~~",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 4
+        },
+        {
+          "output": " you can convert an `Option` to `Option<u32>`\n  |\n3 |     println!(\"{}\", rsult);\n  |                    ^^^^^ not found in this scope\n  |\nhelp: a local variable with a similar name exists: `sult`\n  |\n3 |     println!(\"{}\", rsult);\n  |                    ^^^^^ not found in this scope\n  |\nhelp: a local variable with a similar name exists: `sult`\n  |\n3 |     println!(\"{}\", rsult);\n  |                    ^^^^^ not found in this",
+          "judged": " you can convert an `Option` to `Option<u32>`\n  |\n3 |     println!(\"{}\", rsult);\n  |                    ^^^^^ not found in this scope",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "push_immutable_vec_items",
+      "kind": "fix",
+      "prompt": "error[E0596]: cannot borrow `items` as mutable, as it is not declared as mutable\n --> src/main.rs:3:5\n  |\n3 |     items.push(String::from(\"hello\"));\n  |     ^^^^^ cannot borrow as mutable\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " consider changing this to be mutable\n  |\n3 |     mut items.push(String::from(\"hello\"));\n  |         +++\n\n",
+          "judged": " consider changing this to be mutable\n  |\n3 |     mut items.push(String::from(\"hello\"));\n  |         +++",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 1
+        },
+        {
+          "output": " consider changing this to be mutable\n  |\n3 |     let mut items = Vec::with_capacity(items.len());\n  |         +++\n\n",
+          "judged": " consider changing this to be mutable\n  |\n3 |     let mut items = Vec::with_capacity(items.len());\n  |         +++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut items",
+          "seed": 2
+        },
+        {
+          "output": " consider changing this to be mutable\n  |\n3 |     mut items.push(String::from(\"hello\"));\n  |         ++++\n",
+          "judged": " consider changing this to be mutable\n  |\n3 |     mut items.push(String::from(\"hello\"));\n  |         ++++",
+          "passed": false,
+          "stage": "wrong",
+          "detail": "",
+          "seed": 3
+        },
+        {
+          "output": " consider changing this to be mutable\n  |\n3 |     let mut items = [\"/path.rs\", \"/path.rs\"];\n  |         +++\n",
+          "judged": " consider changing this to be mutable\n  |\n3 |     let mut items = [\"/path.rs\", \"/path.rs\"];\n  |         +++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut items",
+          "seed": 4
+        },
+        {
+          "output": " consider changing this to be mutable\n  |\n3 |     let mut items: Vec<String> = Vec::new();\n  |         +++\n",
+          "judged": " consider changing this to be mutable\n  |\n3 |     let mut items: Vec<String> = Vec::new();\n  |         +++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "let mut items",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "missing_import_hashset",
+      "kind": "fix",
+      "prompt": "error[E0433]: cannot find type `HashSet` in this scope\n --> src/main.rs:2:17\n  |\n2 |     let mut s = HashSet::new();\n  |                 ^^^^^^^ use of undeclared type `HashSet`\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " consider importing this struct\n  |\n1   + use std::collections::HashSet;\n  |\n\n",
+          "judged": " consider importing this struct\n  |\n1   + use std::collections::HashSet;\n  |",
+          "passed": true,
+          "stage": "pass",
+          "detail": "use std::collections::HashSet",
+          "seed": 1
+        },
+        {
+          "output": " consider importing this struct\n  |\n1   + use std::collections::HashSet;\n  |\n\n",
+          "judged": " consider importing this struct\n  |\n1   + use std::collections::HashSet;\n  |",
+          "passed": true,
+          "stage": "pass",
+          "detail": "use std::collections::HashSet",
+          "seed": 2
+        },
+        {
+          "output": " consider importing this struct\n  |\n1   + use std::collections::HashSet;\n  |\n\n",
+          "judged": " consider importing this struct\n  |\n1   + use std::collections::HashSet;\n  |",
+          "passed": true,
+          "stage": "pass",
+          "detail": "use std::collections::HashSet",
+          "seed": 3
+        },
+        {
+          "output": " consider importing this struct\n  |\n1   + use std::collections::HashSet;\n  |\n\n",
+          "judged": " consider importing this struct\n  |\n1   + use std::collections::HashSet;\n  |",
+          "passed": true,
+          "stage": "pass",
+          "detail": "use std::collections::HashSet",
+          "seed": 4
+        },
+        {
+          "output": " consider importing this struct\n  |\n1   + use std::collections::HashSet;\n  |\n\n",
+          "judged": " consider importing this struct\n  |\n1   + use std::collections::HashSet;\n  |",
+          "passed": true,
+          "stage": "pass",
+          "detail": "use std::collections::HashSet",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "trailing_semicolon_bool",
+      "kind": "fix",
+      "prompt": "error[E0308]: mismatched types\n --> src/main.rs:1:15\n  |\n1 | fn is_ok() -> bool {\n  |    -----      ^^^^ expected `bool`, found `()`\n  |    |\n  |    implicitly returns `()` as its body has no tail or `return` expression\n2 |     true;\n  |         - help:",
+      "samples": [
+        {
+          "output": " remove this semicolon to return this value\n3 |     true;\n  |         - help: remove this semicolon to return this value\n4 |     false;\n  |         - help: remove this semicolon to return this value\n  |\n3 |     false;\n  |         - help: remove this semicolon to return this value\n4 |     false;\n  |         - help: remove this semicolon to return this value\n  |\n3 |     false;\n  |         - help: remove this semicolon",
+          "judged": " remove this semicolon to return this value\n3 |     true;\n  |         - help: remove this semicolon to return this value\n4 |     false;",
+          "passed": true,
+          "stage": "pass",
+          "detail": "remove this semicolon",
+          "seed": 1
+        },
+        {
+          "output": " remove this semicolon to return this value\n3 |     true;\n  |         - help: remove this semicolon to return this value\n4 |     false;\n  |         - help: remove this semicolon to return this value\n5 |     false;\n  |         - help: remove this semicolon to return this value\n6 |     false;\n  |         ++++++++\n",
+          "judged": " remove this semicolon to return this value\n3 |     true;\n  |         - help: remove this semicolon to return this value\n4 |     false;",
+          "passed": true,
+          "stage": "pass",
+          "detail": "remove this semicolon",
+          "seed": 2
+        },
+        {
+          "output": " remove this semicolon to return this value\n3 |     true;\n  |         - help: remove this semicolon to return this value\n4 |     true;\n  |         - help: remove this semicolon to return this value\n5 |     false;\n  |         - help: remove this semicolon to return this value\n6 |     true;\n  |         - help: remove this semicolon to return this value\n7 |     true;\n  |         - help: remove this semicolon to return this value",
+          "judged": " remove this semicolon to return this value\n3 |     true;\n  |         - help: remove this semicolon to return this value\n4 |     true;",
+          "passed": true,
+          "stage": "pass",
+          "detail": "remove this semicolon",
+          "seed": 3
+        },
+        {
+          "output": " remove this semicolon to return this value\n3 |     false;\n  |         - help: remove this semicolon to return this value\n4 |     false;\n  |         - help: remove this semicolon to return this value\n  |\n1 |     true;\n  |         +++++\n",
+          "judged": " remove this semicolon to return this value\n3 |     false;\n  |         - help: remove this semicolon to return this value\n4 |     false;",
+          "passed": true,
+          "stage": "pass",
+          "detail": "remove this semicolon",
+          "seed": 4
+        },
+        {
+          "output": " remove this semicolon to return this value\n3 |     false;\n  |         - help: remove this semicolon to return this value\n4 |     false;\n  |         - help: remove this semicolon to return this value\n5 |     false;\n  |         - help: remove this semicolon to return this value\n6 |     false;\n  |         - help: remove this semicolon to return this value\n7 |     false;\n  |         - help: remove this semicolon to return this value",
+          "judged": " remove this semicolon to return this value\n3 |     false;\n  |         - help: remove this semicolon to return this value\n4 |     false;",
+          "passed": true,
+          "stage": "pass",
+          "detail": "remove this semicolon",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "mutable_reference_strings",
+      "kind": "fix",
+      "prompt": "error[E0596]: cannot borrow `*names` as mutable, as it is behind a `&` reference\n --> src/main.rs:2:5\n  |\n2 |     names.push(String::from(\"Alice\"));\n  |     ^^^^^ `names` is a `&` reference, so it cannot be borrowed as mutable\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " consider changing this to be a mutable reference\n  |\n1 | fn push_names(names: &mut Vec<String>) {\n  |               ++++\n\n",
+          "judged": " consider changing this to be a mutable reference\n  |\n1 | fn push_names(names: &mut Vec<String>) {\n  |               ++++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "&mut Vec",
+          "seed": 1
+        },
+        {
+          "output": " consider changing this to be a mutable reference\n  |\n1 | fn push_names(names: &mut Vec<String>);\n  |                     ++++\n\n",
+          "judged": " consider changing this to be a mutable reference\n  |\n1 | fn push_names(names: &mut Vec<String>);\n  |                     ++++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "&mut Vec",
+          "seed": 2
+        },
+        {
+          "output": " consider changing this to be a mutable reference\n  |\n1 | fn push_names(names: &mut Vec<String>) {\n  |               ++++\n\n",
+          "judged": " consider changing this to be a mutable reference\n  |\n1 | fn push_names(names: &mut Vec<String>) {\n  |               ++++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "&mut Vec",
+          "seed": 3
+        },
+        {
+          "output": " consider changing this to be a mutable reference\n  |\n1 | fn push_names(names: &mut Vec<String>) {\n  |               ++++\n\n",
+          "judged": " consider changing this to be a mutable reference\n  |\n1 | fn push_names(names: &mut Vec<String>) {\n  |               ++++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "&mut Vec",
+          "seed": 4
+        },
+        {
+          "output": " consider changing this to be a mutable reference\n  |\n1 | fn push_names(names: &mut Vec<String>) {\n  |               ++++\n\n",
+          "judged": " consider changing this to be a mutable reference\n  |\n1 | fn push_names(names: &mut Vec<String>) {\n  |               ++++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "&mut Vec",
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "wrong_int_type",
+      "kind": "fix",
+      "prompt": "error[E0308]: mismatched types\n --> src/main.rs:2:18\n  |\n2 |     let n: i32 = 5i64;\n  |            ---   ^^^^ expected `i32`, found `i64`\n  |            |\n  |            expected due to this\n  |\nhelp:",
+      "samples": [
+        {
+          "output": " try using a conversion method\n  |\n2 |     let n: i32 = 5i64;\n  |         +++\n\n",
+          "judged": " try using a conversion method\n  |\n2 |     let n: i32 = 5i64;\n  |         +++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "i32",
+          "seed": 1
+        },
+        {
+          "output": " try using a conversion method\n  |\n2 |     let n: i32 = 5i64;\n  |         +\n",
+          "judged": " try using a conversion method\n  |\n2 |     let n: i32 = 5i64;\n  |         +",
+          "passed": true,
+          "stage": "pass",
+          "detail": "i32",
+          "seed": 2
+        },
+        {
+          "output": " try using a conversion method\n  |\n2 |     let n: i32 = 5i64;\n  |         +++\n\n",
+          "judged": " try using a conversion method\n  |\n2 |     let n: i32 = 5i64;\n  |         +++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "i32",
+          "seed": 3
+        },
+        {
+          "output": " try using a conversion method\n  |\n2 |     let n: i32 = 5i32;\n  |         +\n",
+          "judged": " try using a conversion method\n  |\n2 |     let n: i32 = 5i32;\n  |         +",
+          "passed": true,
+          "stage": "pass",
+          "detail": "5i32",
+          "seed": 4
+        },
+        {
+          "output": " try using a conversion method\n  |\n2 |     let n: i32 = 5i64;\n  |         +++\n\n",
+          "judged": " try using a conversion method\n  |\n2 |     let n: i32 = 5i64;\n  |         +++",
+          "passed": true,
+          "stage": "pass",
+          "detail": "i32",
+          "seed": 5
+        }
+      ]
+    }
+  ]
+}
