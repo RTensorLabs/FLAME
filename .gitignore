@@ -1,6 +1,7 @@
 /target
 /runs
 /data
+!/data/splits
 *.tmp
 __pycache__/
 *.pyc
