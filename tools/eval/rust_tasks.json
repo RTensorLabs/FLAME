@@ -90,7 +90,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let x = 5;\n    x = 6;\n    println!(\"{}\", x);\n}\n",
       "accept": [
-        "let mut x"
+        "let mut x",
+        "mutable"
       ]
     },
     {
@@ -108,7 +109,8 @@
       "code": "E0596",
       "source": "fn main() {\n    let v = Vec::new();\n    v.push(1);\n    println!(\"{:?}\", v);\n}\n",
       "accept": [
-        "let mut v"
+        "let mut v",
+        "mutable"
       ]
     },
     {
@@ -136,7 +138,8 @@
       "code": "E0596",
       "source": "fn add_one(v: &Vec<i32>) {\n    v.push(1);\n}\n\nfn main() {\n    let mut v = vec![];\n    add_one(&mut v);\n}\n",
       "accept": [
-        "&mut Vec"
+        "&mut Vec",
+        "mutable"
       ]
     },
     {
@@ -167,7 +170,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let msg = String::from(\"hello\");\n    msg = String::from(\"world\");\n    println!(\"{}\", msg);\n}\n",
       "accept": [
-        "let mut msg"
+        "let mut msg",
+        "mutable"
       ]
     },
     {
@@ -185,7 +189,8 @@
       "code": "E0596",
       "source": "fn main() {\n    let items: Vec<String> = Vec::new();\n    items.push(String::from(\"hello\"));\n    println!(\"{:?}\", items);\n}\n",
       "accept": [
-        "let mut items"
+        "let mut items",
+        "mutable"
       ]
     },
     {
@@ -213,7 +218,8 @@
       "code": "E0596",
       "source": "fn add_name(names: &Vec<String>) {\n    names.push(String::from(\"Alice\"));\n}\nfn main() {\n    let mut names = vec![];\n    add_name(&mut names);\n}\n",
       "accept": [
-        "&mut Vec"
+        "&mut Vec",
+        "mutable"
       ]
     },
     {
@@ -233,7 +239,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let total = 0;\n    for i in 0..5 {\n        total += i;\n    }\n    println!(\"{}\", total);\n}\n",
       "accept": [
-        "let mut total"
+        "let mut total",
+        "mutable"
       ]
     },
     {
@@ -252,7 +259,8 @@
       "code": "E0596",
       "source": "struct Bag {\n    items: Vec<i32>,\n}\nfn main() {\n    let b = Bag { items: vec![] };\n    b.items.push(1);\n}\n",
       "accept": [
-        "mut b"
+        "mut b",
+        "mutable"
       ]
     },
     {
@@ -280,7 +288,8 @@
       "code": "E0596",
       "source": "fn fill(data: &Vec<i32>, value: i32) {\n    data.push(value);\n}\nfn main() {\n    let mut data = vec![];\n    fill(&mut data, 42);\n}\n",
       "accept": [
-        "&mut Vec"
+        "&mut Vec",
+        "mutable"
       ]
     },
     {
@@ -288,7 +297,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let count: i32 = 0;\n    count = 10;\n    println!(\"{}\", count);\n}\n",
       "accept": [
-        "let mut count"
+        "let mut count",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -297,7 +307,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let total: i64 = 0;\n    total = 99;\n    println!(\"{}\", total);\n}\n",
       "accept": [
-        "let mut total"
+        "let mut total",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -306,7 +317,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let score: u32 = 0;\n    score = 5;\n    println!(\"{}\", score);\n}\n",
       "accept": [
-        "let mut score"
+        "let mut score",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -315,7 +327,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let index: usize = 0;\n    index = 1;\n    println!(\"{}\", index);\n}\n",
       "accept": [
-        "let mut index"
+        "let mut index",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -324,7 +337,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let limit: i32 = 10;\n    limit = 20;\n    println!(\"{}\", limit);\n}\n",
       "accept": [
-        "let mut limit"
+        "let mut limit",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -333,7 +347,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let width: u32 = 100;\n    width = 200;\n    println!(\"{}\", width);\n}\n",
       "accept": [
-        "let mut width"
+        "let mut width",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -342,7 +357,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let height: u32 = 50;\n    height = 75;\n    println!(\"{}\", height);\n}\n",
       "accept": [
-        "let mut height"
+        "let mut height",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -351,7 +367,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let max_val: i64 = 0;\n    max_val = 100;\n    println!(\"{}\", max_val);\n}\n",
       "accept": [
-        "let mut max_val"
+        "let mut max_val",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -360,7 +377,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let retries: u32 = 3;\n    retries = 5;\n    println!(\"{}\", retries);\n}\n",
       "accept": [
-        "let mut retries"
+        "let mut retries",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -369,7 +387,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let offset: i32 = -1;\n    offset = 0;\n    println!(\"{}\", offset);\n}\n",
       "accept": [
-        "let mut offset"
+        "let mut offset",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -378,7 +397,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let prod: i64 = 0;\n    for i in 0..5u32 {\n        prod += i as i64;\n    }\n    println!(\"{}\", prod);\n}\n",
       "accept": [
-        "let mut prod"
+        "let mut prod",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -387,7 +407,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let accum: u32 = 0;\n    for i in 0..5u32 {\n        accum += i;\n    }\n    println!(\"{}\", accum);\n}\n",
       "accept": [
-        "let mut accum"
+        "let mut accum",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -396,7 +417,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let total2: i32 = 0;\n    for i in 0..5u32 {\n        total2 += 1;\n    }\n    println!(\"{}\", total2);\n}\n",
       "accept": [
-        "let mut total2"
+        "let mut total2",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -565,7 +587,8 @@
       "code": "E0596",
       "source": "fn main() {\n    let nums: Vec<i32> = Vec::new();\n    nums.push(1);\n    println!(\"{:?}\", nums);\n}\n",
       "accept": [
-        "let mut nums"
+        "let mut nums",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -574,7 +597,8 @@
       "code": "E0596",
       "source": "fn main() {\n    let scores: Vec<u32> = Vec::new();\n    scores.push(1);\n    println!(\"{:?}\", scores);\n}\n",
       "accept": [
-        "let mut scores"
+        "let mut scores",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -583,7 +607,8 @@
       "code": "E0596",
       "source": "fn main() {\n    let ids: Vec<i64> = Vec::new();\n    ids.push(1);\n    println!(\"{:?}\", ids);\n}\n",
       "accept": [
-        "let mut ids"
+        "let mut ids",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -592,7 +617,8 @@
       "code": "E0596",
       "source": "fn main() {\n    let flags: Vec<bool> = Vec::new();\n    flags.push(true);\n    println!(\"{:?}\", flags);\n}\n",
       "accept": [
-        "let mut flags"
+        "let mut flags",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -601,7 +627,8 @@
       "code": "E0596",
       "source": "fn main() {\n    let words: Vec<String> = Vec::new();\n    words.push(String::from(\"x\"));\n    println!(\"{:?}\", words);\n}\n",
       "accept": [
-        "let mut words"
+        "let mut words",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -610,7 +637,8 @@
       "code": "E0596",
       "source": "fn main() {\n    let prices: Vec<f64> = Vec::new();\n    prices.push(1.0);\n    println!(\"{:?}\", prices);\n}\n",
       "accept": [
-        "let mut prices"
+        "let mut prices",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -619,7 +647,8 @@
       "code": "E0596",
       "source": "fn main() {\n    let tags: Vec<String> = Vec::new();\n    tags.push(String::from(\"x\"));\n    println!(\"{:?}\", tags);\n}\n",
       "accept": [
-        "let mut tags"
+        "let mut tags",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -628,7 +657,8 @@
       "code": "E0596",
       "source": "fn main() {\n    let counts: Vec<usize> = Vec::new();\n    counts.push(1);\n    println!(\"{:?}\", counts);\n}\n",
       "accept": [
-        "let mut counts"
+        "let mut counts",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -637,7 +667,8 @@
       "code": "E0596",
       "source": "fn append_val(buf: &Vec<i32>) {\n    buf.push(1);\n}\nfn main() {\n    let mut buf = vec![];\n    append_val(&mut buf);\n}\n",
       "accept": [
-        "&mut Vec"
+        "&mut Vec",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -646,7 +677,8 @@
       "code": "E0596",
       "source": "fn add_score(scores: &Vec<u32>) {\n    scores.push(0u32);\n}\nfn main() {\n    let mut scores = vec![];\n    add_score(&mut scores);\n}\n",
       "accept": [
-        "&mut Vec"
+        "&mut Vec",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -655,7 +687,8 @@
       "code": "E0596",
       "source": "fn push_flag(flags: &Vec<bool>) {\n    flags.push(false);\n}\nfn main() {\n    let mut flags = vec![];\n    push_flag(&mut flags);\n}\n",
       "accept": [
-        "&mut Vec"
+        "&mut Vec",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -664,7 +697,8 @@
       "code": "E0596",
       "source": "fn add_word(words: &Vec<String>) {\n    words.push(String::from(\"hi\"));\n}\nfn main() {\n    let mut words = vec![];\n    add_word(&mut words);\n}\n",
       "accept": [
-        "&mut Vec"
+        "&mut Vec",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -673,7 +707,8 @@
       "code": "E0596",
       "source": "fn insert_id(ids: &Vec<i64>) {\n    ids.push(1i64);\n}\nfn main() {\n    let mut ids = vec![];\n    insert_id(&mut ids);\n}\n",
       "accept": [
-        "&mut Vec"
+        "&mut Vec",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -682,7 +717,8 @@
       "code": "E0596",
       "source": "fn extend_list(list: &Vec<usize>) {\n    list.push(0usize);\n}\nfn main() {\n    let mut list = vec![];\n    extend_list(&mut list);\n}\n",
       "accept": [
-        "&mut Vec"
+        "&mut Vec",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -929,7 +965,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let count: i32 = 0;\n    count = 10;\n    println!(\"{}\", count);\n}\n",
       "accept": [
-        "let mut count"
+        "let mut count",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -938,7 +975,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let total: i64 = 0;\n    total = 99;\n    println!(\"{}\", total);\n}\n",
       "accept": [
-        "let mut total"
+        "let mut total",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -947,7 +985,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let score: u32 = 0;\n    score = 5;\n    println!(\"{}\", score);\n}\n",
       "accept": [
-        "let mut score"
+        "let mut score",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -956,7 +995,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let index: usize = 0;\n    index = 1;\n    println!(\"{}\", index);\n}\n",
       "accept": [
-        "let mut index"
+        "let mut index",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -965,7 +1005,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let limit: i32 = 10;\n    limit = 20;\n    println!(\"{}\", limit);\n}\n",
       "accept": [
-        "let mut limit"
+        "let mut limit",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -974,7 +1015,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let width: u32 = 100;\n    width = 200;\n    println!(\"{}\", width);\n}\n",
       "accept": [
-        "let mut width"
+        "let mut width",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -983,7 +1025,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let height: u32 = 50;\n    height = 75;\n    println!(\"{}\", height);\n}\n",
       "accept": [
-        "let mut height"
+        "let mut height",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -992,7 +1035,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let max_val: i64 = 0;\n    max_val = 100;\n    println!(\"{}\", max_val);\n}\n",
       "accept": [
-        "let mut max_val"
+        "let mut max_val",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -1001,7 +1045,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let retries: u32 = 3;\n    retries = 5;\n    println!(\"{}\", retries);\n}\n",
       "accept": [
-        "let mut retries"
+        "let mut retries",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -1010,7 +1055,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let offset: i32 = -1;\n    offset = 0;\n    println!(\"{}\", offset);\n}\n",
       "accept": [
-        "let mut offset"
+        "let mut offset",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -1019,7 +1065,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let prod: i64 = 0;\n    for i in 0..5u32 {\n        prod += i as i64;\n    }\n    println!(\"{}\", prod);\n}\n",
       "accept": [
-        "let mut prod"
+        "let mut prod",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -1028,7 +1075,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let accum: u32 = 0;\n    for i in 0..5u32 {\n        accum += i;\n    }\n    println!(\"{}\", accum);\n}\n",
       "accept": [
-        "let mut accum"
+        "let mut accum",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -1037,7 +1085,8 @@
       "code": "E0384",
       "source": "fn main() {\n    let total2: i32 = 0;\n    for i in 0..5u32 {\n        total2 += 1;\n    }\n    println!(\"{}\", total2);\n}\n",
       "accept": [
-        "let mut total2"
+        "let mut total2",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -1206,7 +1255,8 @@
       "code": "E0596",
       "source": "fn main() {\n    let nums: Vec<i32> = Vec::new();\n    nums.push(1);\n    println!(\"{:?}\", nums);\n}\n",
       "accept": [
-        "let mut nums"
+        "let mut nums",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -1215,7 +1265,8 @@
       "code": "E0596",
       "source": "fn main() {\n    let scores: Vec<u32> = Vec::new();\n    scores.push(1);\n    println!(\"{:?}\", scores);\n}\n",
       "accept": [
-        "let mut scores"
+        "let mut scores",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -1224,7 +1275,8 @@
       "code": "E0596",
       "source": "fn main() {\n    let ids: Vec<i64> = Vec::new();\n    ids.push(1);\n    println!(\"{:?}\", ids);\n}\n",
       "accept": [
-        "let mut ids"
+        "let mut ids",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -1233,7 +1285,8 @@
       "code": "E0596",
       "source": "fn main() {\n    let flags: Vec<bool> = Vec::new();\n    flags.push(true);\n    println!(\"{:?}\", flags);\n}\n",
       "accept": [
-        "let mut flags"
+        "let mut flags",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -1242,7 +1295,8 @@
       "code": "E0596",
       "source": "fn main() {\n    let words: Vec<String> = Vec::new();\n    words.push(String::from(\"x\"));\n    println!(\"{:?}\", words);\n}\n",
       "accept": [
-        "let mut words"
+        "let mut words",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -1251,7 +1305,8 @@
       "code": "E0596",
       "source": "fn main() {\n    let prices: Vec<f64> = Vec::new();\n    prices.push(1.0);\n    println!(\"{:?}\", prices);\n}\n",
       "accept": [
-        "let mut prices"
+        "let mut prices",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -1260,7 +1315,8 @@
       "code": "E0596",
       "source": "fn main() {\n    let tags: Vec<String> = Vec::new();\n    tags.push(String::from(\"x\"));\n    println!(\"{:?}\", tags);\n}\n",
       "accept": [
-        "let mut tags"
+        "let mut tags",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -1269,7 +1325,8 @@
       "code": "E0596",
       "source": "fn main() {\n    let counts: Vec<usize> = Vec::new();\n    counts.push(1);\n    println!(\"{:?}\", counts);\n}\n",
       "accept": [
-        "let mut counts"
+        "let mut counts",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -1278,7 +1335,8 @@
       "code": "E0596",
       "source": "fn append_val(buf: &Vec<i32>) {\n    buf.push(1);\n}\nfn main() {\n    let mut buf = vec![];\n    append_val(&mut buf);\n}\n",
       "accept": [
-        "&mut Vec"
+        "&mut Vec",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -1287,7 +1345,8 @@
       "code": "E0596",
       "source": "fn add_score(scores: &Vec<u32>) {\n    scores.push(0u32);\n}\nfn main() {\n    let mut scores = vec![];\n    add_score(&mut scores);\n}\n",
       "accept": [
-        "&mut Vec"
+        "&mut Vec",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -1296,7 +1355,8 @@
       "code": "E0596",
       "source": "fn push_flag(flags: &Vec<bool>) {\n    flags.push(false);\n}\nfn main() {\n    let mut flags = vec![];\n    push_flag(&mut flags);\n}\n",
       "accept": [
-        "&mut Vec"
+        "&mut Vec",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -1305,7 +1365,8 @@
       "code": "E0596",
       "source": "fn add_word(words: &Vec<String>) {\n    words.push(String::from(\"hi\"));\n}\nfn main() {\n    let mut words = vec![];\n    add_word(&mut words);\n}\n",
       "accept": [
-        "&mut Vec"
+        "&mut Vec",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -1314,7 +1375,8 @@
       "code": "E0596",
       "source": "fn insert_id(ids: &Vec<i64>) {\n    ids.push(1i64);\n}\nfn main() {\n    let mut ids = vec![];\n    insert_id(&mut ids);\n}\n",
       "accept": [
-        "&mut Vec"
+        "&mut Vec",
+        "mutable"
       ],
       "kind": "fix"
     },
@@ -1323,7 +1385,8 @@
       "code": "E0596",
       "source": "fn extend_list(list: &Vec<usize>) {\n    list.push(0usize);\n}\nfn main() {\n    let mut list = vec![];\n    extend_list(&mut list);\n}\n",
       "accept": [
-        "&mut Vec"
+        "&mut Vec",
+        "mutable"
       ],
       "kind": "fix"
     },
