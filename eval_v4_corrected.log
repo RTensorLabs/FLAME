@@ -1,0 +1,9 @@
+FLAME task eval: 158 tasks x 5 seeds, run runs/lintless-finetune, 4 jobs
+  [fix     ] use_after_move         5/5  (pass, pass, pass, pass, pass)
+  [fix     ] assign_immutable       5/5  (pass, pass, pass, pass, pass)
+  [fix     ] typo_variable          0/5  (wrong, wrong, wrong, wrong, wrong)
+  [fix     ] push_immutable_vec     5/5  (pass, pass, pass, pass, pass)
+  [fix     ] missing_import         5/5  (pass, pass, pass, pass, pass)
+  [fix     ] trailing_semicolon     4/5  (wrong, pass, pass, pass, pass)
+  [fix     ] mutable_reference      5/5  (pass, pass, pass, pass, pass)
+  [fix     ] str_to_int             0/5  (wrong, wrong, wrong, wrong, wrong)
